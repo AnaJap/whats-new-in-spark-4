@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "/opt/venvs/spark4/bin/python",
+  "-Xfrozen_modules=off",
+  "-m",
+  "ipykernel_launcher",
+  "--IPKernelApp.capture_fd_output=False",
+  "-f",
+  "{connection_file}"
+ ],
+ "display_name": "Spark 4.3 (PySpark)",
+ "language": "python",
+ "env": {
+  "PYSPARK_PYTHON": "/opt/venvs/spark4/bin/python",
+  "PYSPARK_DRIVER_PYTHON": "/opt/venvs/spark4/bin/python",
+  "PYTHONPATH": "/opt/labtools",
+  "SPARK_CONF_DIR": "/opt/spark-conf/spark4"
+ },
+ "metadata": {
+  "debugger": true
+ }
+}

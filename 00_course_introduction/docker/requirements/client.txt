@@ -1,0 +1,7 @@
+# Thin Spark Connect client (/opt/venvs/spark4-client): no JVM, no Spark jars.
+# Same pandas/pyarrow/numpy as the Spark 4.3 env so the image can share the files.
+pyspark-client==4.3.0
+pandas==2.3.3
+pyarrow==22.0.0
+numpy==2.3.5
+ipykernel==7.4.0

@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "/opt/venvs/spark35/bin/python",
+  "-Xfrozen_modules=off",
+  "-m",
+  "ipykernel_launcher",
+  "--IPKernelApp.capture_fd_output=False",
+  "-f",
+  "{connection_file}"
+ ],
+ "display_name": "Spark 3.5 (PySpark)",
+ "language": "python",
+ "env": {
+  "PYSPARK_PYTHON": "/opt/venvs/spark35/bin/python",
+  "PYSPARK_DRIVER_PYTHON": "/opt/venvs/spark35/bin/python",
+  "PYTHONPATH": "/opt/labtools",
+  "SPARK_CONF_DIR": "/opt/spark-conf/spark35"
+ },
+ "metadata": {
+  "debugger": true
+ }
+}

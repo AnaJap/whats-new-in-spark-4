@@ -1,0 +1,8 @@
+# Spark 4.3 environment (/opt/venvs/spark4). Also runs JupyterLab itself.
+pyspark[connect,pipelines]==4.3.0
+pandas==2.3.3
+pyarrow==22.0.0
+numpy==2.3.5
+jupyterlab==4.6.6
+ipykernel==7.4.0
+nbconvert==7.17.2

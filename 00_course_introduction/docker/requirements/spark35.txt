@@ -1,0 +1,7 @@
+# Spark 3.5 environment (/opt/venvs/spark35), used for the "Spark 3 way" cells.
+# PySpark 3.5 needs NumPy 1.x and an older pandas/pyarrow.
+pyspark==3.5.10
+pandas==2.1.4
+pyarrow==15.0.2
+numpy==1.26.4
+ipykernel==7.4.0

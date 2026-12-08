@@ -1,0 +1,81 @@
+# Spark 4 feature lab: JupyterLab + a small Spark 4.3 standalone cluster + a Spark Connect server.
+# Ports are bound to 127.0.0.1 only, and chosen not to clash with the `infra` stack
+# (which uses 5173, 5432, 8000, 8030, 8081, 9030).
+name: spark4-lab
+
+x-lab: &lab
+  build: ./docker
+  image: spark4-lab:4.3.0
+  init: true
+  volumes:
+    - lab-data:/tmp/lab              # scratch files shared by the driver and the executors
+
+x-worker: &worker
+  <<: *lab
+  # Each worker offers 6 cores / 3 GB. Every Spark 4 application takes 4 executors
+  # (1 core, 512 MB each), so the two workers can run 3 applications at once.
+  command: ["spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
+            "--cores", "6", "--memory", "3g", "--work-dir", "/tmp/spark-work"]
+  depends_on:
+    spark-master:
+      condition: service_healthy
+
+services:
+  spark-master:
+    <<: *lab
+    hostname: spark-master
+    command: ["spark-class", "org.apache.spark.deploy.master.Master",
+              "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "127.0.0.1:8080:8080"        # Spark master UI: workers, running applications, executors
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/spark-master/7077"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  spark-worker-1:
+    <<: *worker
+    hostname: spark-worker-1
+
+  spark-worker-2:
+    <<: *worker
+    hostname: spark-worker-2
+
+  spark-connect:
+    <<: *lab
+    hostname: spark-connect
+    # A Spark 4.3 server that Spark Connect clients talk to over gRPC (port 15002).
+    # It runs on the cluster (master and executor sizes come from spark-defaults.conf).
+    command: ["spark-submit", "--class", "org.apache.spark.sql.connect.service.SparkConnectServer",
+              "--name", "Spark Connect server"]
+    ports:
+      - "127.0.0.1:15002:15002"      # Spark Connect (gRPC)
+      - "127.0.0.1:4050:4040"        # Spark UI of the Connect server
+    depends_on:
+      - spark-worker-1
+      - spark-worker-2
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/15002"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  jupyter:
+    <<: *lab
+    hostname: jupyter
+    ports:
+      - "127.0.0.1:8888:8888"        # JupyterLab
+      - "127.0.0.1:4040-4043:4040-4043"  # Spark UIs of notebook sessions (4.3 first, then 3.5)
+    environment:
+      SPARK_CONNECT_URL: sc://spark-connect:15002
+    volumes:
+      - ./notebooks:/home/lab/notebooks
+      - lab-data:/tmp/lab
+    depends_on:
+      spark-connect:
+        condition: service_healthy
+
+volumes:
+  lab-data:
