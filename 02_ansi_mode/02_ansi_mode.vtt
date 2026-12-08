@@ -1,0 +1,377 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.274
+Hi everyone, and welcome to lecture two!
+
+2
+00:00:03.824 --> 00:00:09.103
+Today's topic is a big one: ANSI mode, which Spark 4 now turns on by default.
+
+3
+00:00:09.653 --> 00:00:11.418
+So, what does that actually change?
+
+4
+00:00:12.218 --> 00:00:17.345
+When a query hits bad data, Spark no longer hands you a quiet null, or a wrong number.
+
+5
+00:00:17.895 --> 00:00:20.241
+Instead, you get a clear error, right away.
+
+6
+00:00:21.541 --> 00:00:23.961
+Let's look at four common cases in this table.
+
+7
+00:00:24.511 --> 00:00:27.554
+First: casting the text one, two, a, to an integer.
+
+8
+00:00:28.104 --> 00:00:33.190
+Spark 3 quietly returned null. Spark 4 stops with cast invalid input.
+
+9
+00:00:33.740 --> 00:00:39.819
+Next, ten divided by zero. That used to be null, too. Now, it's a divide by zero error.
+
+10
+00:00:40.369 --> 00:00:42.613
+Then, adding one to the largest integer.
+
+11
+00:00:43.163 --> 00:00:49.890
+Spark 3 wrapped it around to a huge negative number! Spark 4 calls it an arithmetic overflow.
+
+12
+00:00:50.440 --> 00:00:56.650
+And asking for the fifth element of a three element array now fails with an invalid array index error.
+
+13
+00:00:57.950 --> 00:00:59.046
+So, why should you care?
+
+14
+00:00:59.846 --> 00:01:05.508
+This is the change most likely to make an existing Spark 3 job fail, right after the upgrade.
+
+15
+00:01:06.058 --> 00:01:11.716
+But it's also the change most likely to catch real data bugs, that used to slip through unnoticed.
+
+16
+00:01:12.266 --> 00:01:16.814
+And when null really is the answer you want, the try functions let you say so.
+
+17
+00:01:19.014 --> 00:01:22.872
+Part one point one: invalid operations now fail loudly.
+
+18
+00:01:23.422 --> 00:01:29.249
+The goal here: see which everyday mistakes now stop your query, and how each error tells you the fix.
+
+19
+00:01:30.549 --> 00:01:35.630
+First, we start a session on the lab's Spark 4 point 3 cluster, with four executors.
+
+20
+00:01:36.180 --> 00:01:40.942
+Now look at the setting: spark dot S Q L dot ANSI dot enabled is true.
+
+21
+00:01:41.492 --> 00:01:44.098
+We never set it. That's simply the new default!
+
+22
+00:01:44.648 --> 00:01:47.611
+The notebook also defines a small helper, called run.
+
+23
+00:01:48.161 --> 00:01:54.764
+It runs a query, and if Spark raises an error, it prints just the error's name, instead of a long traceback.
+
+24
+00:01:56.064 --> 00:01:59.502
+Now, let's run our four cases, on Spark 4 point 3.
+
+25
+00:02:00.052 --> 00:02:05.648
+The first line casts one, two, a, to an integer, and it fails with cast invalid input.
+
+26
+00:02:06.198 --> 00:02:09.644
+And look, the message even suggests the fix: try cast!
+
+27
+00:02:10.194 --> 00:02:15.547
+The second line divides ten by zero. This time, the error points you to try divide.
+
+28
+00:02:16.097 --> 00:02:20.763
+The third line adds one to the largest integer, and the message suggests try add.
+
+29
+00:02:21.313 --> 00:02:28.369
+And the fourth asks for element five of a three element array. Invalid array index, and the fix is try element at.
+
+30
+00:02:29.669 --> 00:02:32.024
+Let's read one of these messages, up close.
+
+31
+00:02:32.574 --> 00:02:37.140
+It names the bad value, one, two, a, and both types: from string, to integer.
+
+32
+00:02:37.690 --> 00:02:42.125
+It tells you how to fix the data: correct the value, or change the target type.
+
+33
+00:02:42.675 --> 00:02:46.338
+It names the function that returns null instead: try cast.
+
+34
+00:02:46.888 --> 00:02:52.018
+And it ends with a standard SQL state code, that tools and tests can match on.
+
+35
+00:02:52.568 --> 00:03:00.807
+The divide by zero and overflow messages also mention switching ANSI mode off. We'll come back to that in part one point three.
+
+36
+00:03:02.107 --> 00:03:06.968
+This isn't only about S Q L. The DataFrame API follows the same rules.
+
+37
+00:03:07.518 --> 00:03:11.564
+Here's a typical messy input: a quantity column, stored as strings.
+
+38
+00:03:12.114 --> 00:03:14.670
+It holds one, two, the word three, and a null.
+
+39
+00:03:15.220 --> 00:03:18.106
+We cast the column to an integer, and show the result.
+
+40
+00:03:18.656 --> 00:03:22.483
+And it fails with cast invalid input, because of the word three.
+
+41
+00:03:23.033 --> 00:03:27.579
+Note that the error shows up when the action runs, not when you build the DataFrame.
+
+42
+00:03:29.779 --> 00:03:32.464
+Part one point two: when you want null, say so.
+
+43
+00:03:33.014 --> 00:03:37.901
+The goal: learn the try functions, which give you null on purpose, instead of an error.
+
+44
+00:03:39.201 --> 00:03:41.594
+So, what if null is exactly what you want?
+
+45
+00:03:42.394 --> 00:03:47.729
+Easy! Each strict operation has a try version, that returns null instead of failing.
+
+46
+00:03:48.279 --> 00:03:49.776
+Cast becomes try cast.
+
+47
+00:03:50.326 --> 00:03:51.994
+Division becomes try divide.
+
+48
+00:03:52.544 --> 00:03:56.116
+Adding and multiplying become try add, and try multiply.
+
+49
+00:03:56.666 --> 00:03:58.571
+Element at becomes try element at.
+
+50
+00:03:59.121 --> 00:04:04.253
+And parsing numbers and timestamps from text has try to number, and try to timestamp.
+
+51
+00:04:05.553 --> 00:04:07.866
+Let's try them on the same four bad inputs.
+
+52
+00:04:08.416 --> 00:04:11.052
+And instead of errors, all four come back as null.
+
+53
+00:04:11.602 --> 00:04:15.374
+Now, back to our messy quantity column, this time with try cast.
+
+54
+00:04:15.924 --> 00:04:17.704
+One and two convert just fine.
+
+55
+00:04:18.254 --> 00:04:22.724
+And the word three becomes null, but this time on purpose, because we asked for it.
+
+56
+00:04:23.274 --> 00:04:25.819
+The real null in the last row simply stays null.
+
+57
+00:04:27.119 --> 00:04:32.558
+One more small thing: Spark 4 also accepts the shorter, double colon cast syntax.
+
+58
+00:04:33.108 --> 00:04:36.996
+Text forty two, double colon int, gives the number forty two.
+
+59
+00:04:37.546 --> 00:04:41.172
+And try cast on four, x, two gives null, as we asked.
+
+60
+00:04:41.722 --> 00:04:48.017
+Keep in mind that the double colon follows the same ANSI rules as cast: a bad value still fails.
+
+61
+00:04:50.217 --> 00:04:53.657
+Part one point three: the old behaviour, for migrations.
+
+62
+00:04:54.207 --> 00:04:59.485
+The goal: know the switch that brings back Spark 3 results, and why it should stay temporary.
+
+63
+00:05:00.785 --> 00:05:04.615
+Migrating an older project, and not ready for all these errors yet?
+
+64
+00:05:05.415 --> 00:05:12.077
+You can set spark dot S Q L dot ANSI dot enabled to false, for your session or for a single job.
+
+65
+00:05:12.627 --> 00:05:18.920
+Run the same query again, and you get the Spark 3 results back: null, null, and that negative number.
+
+66
+00:05:19.470 --> 00:05:22.920
+The last line switches it back on, to the Spark 4 default.
+
+67
+00:05:23.470 --> 00:05:29.087
+Just remember: this is a temporary bridge while you fix your queries, not a long-term setting.
+
+68
+00:05:31.287 --> 00:05:33.503
+Part two: how it was done in Spark 3.
+
+69
+00:05:34.053 --> 00:05:41.142
+The goal: run the same queries on Spark 3 point 5, where ANSI mode was off by default, and see what it hid.
+
+70
+00:05:42.442 --> 00:05:49.158
+This cell starts with percent percent spark 3, so it runs on a Spark 3 point 5 kernel, in local mode.
+
+71
+00:05:49.708 --> 00:05:53.245
+And there it is: ANSI enabled is false, the old default.
+
+72
+00:05:53.795 --> 00:05:56.372
+Now, the same four expressions, in one query.
+
+73
+00:05:56.922 --> 00:06:02.418
+No errors at all. The cast, the division, and the array lookup all quietly return null.
+
+74
+00:06:02.968 --> 00:06:07.049
+And the overflow comes back as a big negative number, with no warning!
+
+75
+00:06:08.349 --> 00:06:12.408
+Next, our messy quantity column, with a plain cast, on Spark 3.
+
+76
+00:06:12.958 --> 00:06:14.471
+One and two convert fine.
+
+77
+00:06:15.021 --> 00:06:18.561
+But look: the word three silently becomes null, with no error.
+
+78
+00:06:19.111 --> 00:06:23.269
+Now it looks just like the real null below it. You can't tell them apart anymore.
+
+79
+00:06:23.819 --> 00:06:27.479
+In a real pipeline, that's a data bug that nobody notices.
+
+80
+00:06:28.779 --> 00:06:32.416
+Strict mode did exist in Spark 3, but you had to opt in.
+
+81
+00:06:32.966 --> 00:06:36.322
+Set ANSI enabled to true, and divide ten by zero.
+
+82
+00:06:36.872 --> 00:06:41.451
+Now Spark 3 point 5 fails too, with the same divide by zero error.
+
+83
+00:06:42.001 --> 00:06:47.165
+And here's good news for your upgrade: the try functions exist since Spark 3 point 2.
+
+84
+00:06:47.715 --> 00:06:51.210
+So code that uses them runs the same on both versions.
+
+85
+00:06:52.510 --> 00:06:53.433
+So, let's sum up!
+
+86
+00:06:53.983 --> 00:07:02.112
+Spark 4 raises errors on invalid data, like cast invalid input, divide by zero, and arithmetic overflow.
+
+87
+00:07:02.662 --> 00:07:07.548
+Each message names its fix, and the DataFrame API follows the same rules.
+
+88
+00:07:08.098 --> 00:07:12.603
+The try functions give you null, when you choose it, and they work on both versions.
+
+89
+00:07:13.153 --> 00:07:18.653
+Turning ANSI mode off brings back the Spark 3 results, but only as a temporary bridge.
+
+90
+00:07:19.203 --> 00:07:25.380
+And remember what Spark 3 did instead: it hid these problems, as nulls and wrapped-around numbers.
+
+91
+00:07:26.680 --> 00:07:32.616
+Want to try it yourself? Open the ANSI mode notebook in the Spark 4 lab, and run every cell.
+
+92
+00:07:33.166 --> 00:07:41.732
+For the details, the Spark docs have a page on ANSI compliance, and a migration guide that lists every change from 3.5 to 4.0.
+
+93
+00:07:42.282 --> 00:07:52.922
+Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+
+94
+00:07:53.472 --> 00:07:55.485
+Thanks for watching, and happy querying!

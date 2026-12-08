@@ -7,7 +7,7 @@ something, a type for messy JSON, pipelines that order themselves, loops in SQL,
 This course walks through all of it, one feature at a time, with real code and real outputs
 (Spark 4.3.0, next to Spark 3.5.10 for the "how we used to do it" part).
 
-Grab a coffee ☕, pick a lecture, download it, press play.
+Grab a coffee ☕ and **[watch in your browser ▶](https://anajap.github.io/whats-new-in-spark-4/)**, with subtitles.
 
 <p align="center">
   <img src="assets/ana-lecture-02-ansi-errors.png" width="860"
@@ -40,18 +40,18 @@ They take turns, so every lecture also comes in its own colour. 🎨
 
 | # | Lecture | In one line | With | Length | |
 |---|---|---|---|---|---|
-| 0 | [Course introduction](00_course_introduction) | The Spark 4 releases, the ten features, and the lab | Ana | 5:28 | [⬇ video](00_course_introduction/00_course_introduction.mp4) |
-| 1 | [Spark Connect and the thin Python client](01_spark_connect) | Your laptop talks, the cluster works | Mariami | 9:25 | [⬇ video](01_spark_connect/01_spark_connect.mp4) |
-| 2 | [ANSI SQL mode is on by default](02_ansi_mode) | Bad data fails loudly now, instead of quietly turning into NULL | Ana | 7:57 | [⬇ video](02_ansi_mode/02_ansi_mode.mp4) |
-| 3 | [The VARIANT type](03_variant) | JSON that keeps changing shape, stored fast | Mariami | 8:06 | [⬇ video](03_variant/03_variant.mp4) |
-| 4 | [Spark Declarative Pipelines](04_declarative_pipelines) | Say which tables you want; Spark works out the order | Ana | 8:29 | [⬇ video](04_declarative_pipelines/04_declarative_pipelines.mp4) |
-| 5 | [Python Data Source API](05_python_data_sources) | A real connector, in plain Python | Mariami | 8:51 | [⬇ video](05_python_data_sources/05_python_data_sources.mp4) |
-| 6 | [Python UDTFs and Arrow-native functions](06_python_udtfs_and_arrow_udfs) | One row in, many rows out, and Arrow all the way | Ana | 8:20 | [⬇ video](06_python_udtfs_and_arrow_udfs/06_python_udtfs_and_arrow_udfs.mp4) |
-| 7 | [SQL pipe syntax](07_sql_pipe_syntax) | Queries that read top to bottom, `\|>` by `\|>` | Mariami | 6:14 | [⬇ video](07_sql_pipe_syntax/07_sql_pipe_syntax.mp4) |
-| 8 | [SQL scripting](08_sql_scripting) | Variables, loops and IFs, all in SQL | Ana | 7:19 | [⬇ video](08_sql_scripting/08_sql_scripting.mp4) |
-| 9 | [Change data capture](09_change_data_capture) | Reading changes, and applying them: SCD Type 1 and 2 | Mariami | 8:24 | [⬇ video](09_change_data_capture/09_change_data_capture.mp4) |
-| 10 | [String collations](10_collations) | `'Tbilisi' = 'TBILISI'`, finally | Ana | 5:51 | [⬇ video](10_collations/10_collations.mp4) |
-| 11 | [More new batch features](11_more_batch_features) | `WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends | Mariami | 9:04 | [⬇ video](11_more_batch_features/11_more_batch_features.mp4) |
+| 0 | [Course introduction](00_course_introduction) | The Spark 4 releases, the ten features, and the lab | Ana | 5:28 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-00) · [⬇](00_course_introduction/00_course_introduction.mp4) |
+| 1 | [Spark Connect and the thin Python client](01_spark_connect) | Your laptop talks, the cluster works | Mariami | 9:25 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-01) · [⬇](01_spark_connect/01_spark_connect.mp4) |
+| 2 | [ANSI SQL mode is on by default](02_ansi_mode) | Bad data fails loudly now, instead of quietly turning into NULL | Ana | 7:57 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-02) · [⬇](02_ansi_mode/02_ansi_mode.mp4) |
+| 3 | [The VARIANT type](03_variant) | JSON that keeps changing shape, stored fast | Mariami | 8:06 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-03) · [⬇](03_variant/03_variant.mp4) |
+| 4 | [Spark Declarative Pipelines](04_declarative_pipelines) | Say which tables you want; Spark works out the order | Ana | 8:29 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-04) · [⬇](04_declarative_pipelines/04_declarative_pipelines.mp4) |
+| 5 | [Python Data Source API](05_python_data_sources) | A real connector, in plain Python | Mariami | 8:51 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-05) · [⬇](05_python_data_sources/05_python_data_sources.mp4) |
+| 6 | [Python UDTFs and Arrow-native functions](06_python_udtfs_and_arrow_udfs) | One row in, many rows out, and Arrow all the way | Ana | 8:20 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-06) · [⬇](06_python_udtfs_and_arrow_udfs/06_python_udtfs_and_arrow_udfs.mp4) |
+| 7 | [SQL pipe syntax](07_sql_pipe_syntax) | Queries that read top to bottom, `\|>` by `\|>` | Mariami | 6:14 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-07) · [⬇](07_sql_pipe_syntax/07_sql_pipe_syntax.mp4) |
+| 8 | [SQL scripting](08_sql_scripting) | Variables, loops and IFs, all in SQL | Ana | 7:19 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-08) · [⬇](08_sql_scripting/08_sql_scripting.mp4) |
+| 9 | [Change data capture](09_change_data_capture) | Reading changes, and applying them: SCD Type 1 and 2 | Mariami | 8:24 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-09) · [⬇](09_change_data_capture/09_change_data_capture.mp4) |
+| 10 | [String collations](10_collations) | `'Tbilisi' = 'TBILISI'`, finally | Ana | 5:51 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-10) · [⬇](10_collations/10_collations.mp4) |
+| 11 | [More new batch features](11_more_batch_features) | `WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends | Mariami | 9:04 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-11) · [⬇](11_more_batch_features/11_more_batch_features.mp4) |
 
 Each folder holds the video and the notebook it teaches, so you can watch and run the same code.
 Lecture 0's folder has the course notes and the Docker lab instead.
@@ -70,9 +70,9 @@ Lecture 0's folder has the course notes and the Docker lab instead.
 
 ## Watching tips 🍿
 
-- **Subtitles** are built into every video. Switch them on in your player: in QuickTime, View → Subtitles; in VLC, the Subtitle menu.
-- GitHub doesn't play videos on the page. Click a lecture's **⬇ video** link, then the download button (↓) at the top right,
-  and watch it in any video player. Or clone the repo and have them all at once.
+- **Subtitles** are also built into every downloaded video: in QuickTime, View → Subtitles; in VLC, the Subtitle menu.
+- **In the browser:** the [course page](https://anajap.github.io/whats-new-in-spark-4/) plays every lecture, with subtitles on (the CC button switches them off).
+- **Offline:** click **⬇** next to a lecture, then the download button (↓) at the top right; or clone the repo for all of them.
 - Lectures stand on their own, but lecture 0 is a nice place to start: it explains the lab that every notebook runs in.
 
 ## Run the code yourself 🧪

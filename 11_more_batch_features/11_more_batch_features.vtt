@@ -1,0 +1,373 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:05.054
+Hi everyone, and welcome to lecture eleven, the last one in this course!
+
+2
+00:00:05.604 --> 00:00:09.203
+The first ten lectures covered the biggest changes in Spark 4.
+
+3
+00:00:09.753 --> 00:00:13.784
+Today is a quick tour of smaller, but useful, additions for batch work.
+
+4
+00:00:14.334 --> 00:00:19.473
+New SQL, new data types, and new functions, each with one small example.
+
+5
+00:00:20.773 --> 00:00:21.627
+Here's the tour.
+
+6
+00:00:22.177 --> 00:00:26.509
+Three new ways to query: recursive queries, qualify, and as-of joins.
+
+7
+00:00:27.059 --> 00:00:30.165
+Vector functions, and JSON table and unnest.
+
+8
+00:00:30.715 --> 00:00:36.064
+Geospatial types, a time type, nanosecond timestamps, and some small new functions.
+
+9
+00:00:36.614 --> 00:00:39.787
+And a few more that are worth knowing, but that we won't run here.
+
+10
+00:00:41.987 --> 00:00:45.572
+Part one point one to one point three: three new ways to query.
+
+11
+00:00:46.122 --> 00:00:50.227
+The goal: write in one statement what used to need a loop, or a subquery.
+
+12
+00:00:51.527 --> 00:00:57.513
+A recursive query refers to itself, adding rows step by step, until no new rows appear.
+
+13
+00:00:58.063 --> 00:01:07.337
+Our data: the CEO has no boss, the CTO and CFO report to the CEO, and two developers report to the CTO.
+
+14
+00:01:07.887 --> 00:01:11.210
+The query starts from the person with no boss, at depth zero.
+
+15
+00:01:11.760 --> 00:01:18.565
+Then it adds everyone who reports to someone found so far, one level deeper, until the whole hierarchy is there.
+
+16
+00:01:19.865 --> 00:01:23.531
+Our data: three trades, two for Apple, and one for Microsoft.
+
+17
+00:01:24.081 --> 00:01:29.935
+Qualify filters on a window function's result directly: here, the newest trade per symbol.
+
+18
+00:01:30.485 --> 00:01:33.629
+We get Apple's later trade, and Microsoft's only one.
+
+19
+00:01:34.179 --> 00:01:36.972
+No subquery around the window function anymore!
+
+20
+00:01:38.272 --> 00:01:42.099
+A second table: prices, two for Apple, and one for Microsoft.
+
+21
+00:01:42.649 --> 00:01:47.577
+An as-of join matches each trade to the most recent price at, or before, its time.
+
+22
+00:01:48.127 --> 00:01:54.077
+The match condition keeps the prices that aren't later than the trade, and the on clause matches the symbol.
+
+23
+00:01:55.377 --> 00:01:59.932
+It's switched off by default: without the setting, Spark refuses the syntax.
+
+24
+00:02:00.482 --> 00:02:03.765
+Switch it on, and each trade gets the latest earlier price.
+
+25
+00:02:04.315 --> 00:02:08.661
+Apple's later trade got the newer price, 191 point 5.
+
+26
+00:02:09.211 --> 00:02:13.234
+And its earlier trade got the price from the full minute, 190.
+
+27
+00:02:15.434 --> 00:02:19.232
+Part one point four to one point five: vectors, and JSON.
+
+28
+00:02:19.782 --> 00:02:23.908
+The goal: compare embeddings, and turn JSON and arrays into rows.
+
+29
+00:02:25.208 --> 00:02:30.563
+Machine-learning models turn text, or images, into lists of numbers, called embeddings.
+
+30
+00:02:31.113 --> 00:02:38.779
+Spark now has built-in functions to compare them: cosine similarity tells how closely two vectors point the same way.
+
+31
+00:02:39.329 --> 00:02:41.613
+L2 distance tells how far apart they are.
+
+32
+00:02:42.163 --> 00:02:43.980
+And the norm is a vector's length.
+
+33
+00:02:45.280 --> 00:02:52.245
+The nearest by join keeps only the closest matches for each row: here, one query vector, and three documents.
+
+34
+00:02:52.795 --> 00:02:57.108
+Exact nearest 2 by similarity keeps the two most similar documents.
+
+35
+00:02:57.658 --> 00:03:05.261
+Documents 1 and 3 point roughly the same way as the query; document 2 is at a right angle to it, so it's left out.
+
+36
+00:03:05.811 --> 00:03:12.353
+And approx, instead of exact, lets Spark use a faster, approximate search, when a data source offers it.
+
+37
+00:03:13.653 --> 00:03:20.574
+JSON table, from the SQL standard, turns part of a JSON document into rows, and typed columns.
+
+38
+00:03:21.124 --> 00:03:27.326
+The path picks the items array, and the columns clause names each column, its type, and where it comes from.
+
+39
+00:03:27.876 --> 00:03:33.305
+Unnest, also standard SQL, turns an array into rows, right in the from clause.
+
+40
+00:03:33.855 --> 00:03:36.436
+And with ordinality adds each row's position.
+
+41
+00:03:38.636 --> 00:03:43.431
+Part one point six to one point nine: new types, small functions, and more.
+
+42
+00:03:43.981 --> 00:03:49.472
+The goal: meet the geospatial and time types, a few handy functions, and what else is new.
+
+43
+00:03:50.772 --> 00:03:55.909
+Geometry and geography are real column types, for points, lines, and polygons.
+
+44
+00:03:56.459 --> 00:04:03.866
+Each is tied to a coordinate system, called an SRID, and 4326 is the GPS system.
+
+45
+00:04:04.416 --> 00:04:10.970
+Values are built from WKB, the standard binary format for shapes: here, the point one, two.
+
+46
+00:04:11.520 --> 00:04:18.691
+We get a geometry and a geography, we can change the coordinate system, and turn the shape back into WKB.
+
+47
+00:04:19.991 --> 00:04:24.062
+But there's a limit: there are no distance, or containment, functions yet.
+
+48
+00:04:24.612 --> 00:04:32.231
+So in Spark 4 point 3, the types are a foundation: you can store them, and pass them around with their coordinate system.
+
+49
+00:04:32.781 --> 00:04:38.472
+For spatial analysis, like distances, you still need an extension, such as Apache Sedona.
+
+50
+00:04:39.772 --> 00:04:41.878
+Time is a time of day, without a date.
+
+51
+00:04:42.428 --> 00:04:47.790
+In 4 point 3, it still has to be switched on: without the setting, Spark refuses it.
+
+52
+00:04:48.340 --> 00:04:52.213
+Switch it on, and nine thirty plus 45 minutes is ten fifteen.
+
+53
+00:04:52.763 --> 00:04:58.372
+It goes down to the nanosecond, with time nine, and local time gives the current time of day.
+
+54
+00:04:59.672 --> 00:05:04.472
+Timestamps with nanoseconds are a 4 point 3 preview, behind their own setting.
+
+55
+00:05:05.022 --> 00:05:12.246
+An ordinary timestamp keeps only microseconds, six digits, while a timestamp NTZ nine keeps all nine.
+
+56
+00:05:13.546 --> 00:05:22.044
+Time bucket rounds a timestamp down to a fixed bucket: nine thirty-seven falls in the fifteen-minute bucket that starts at nine thirty.
+
+57
+00:05:22.594 --> 00:05:26.771
+Counter diff turns an ever-growing counter into per-step increases.
+
+58
+00:05:27.321 --> 00:05:34.316
+And it notices resets: the drop from 130 to 5 gives null, not minus 125.
+
+59
+00:05:35.616 --> 00:05:42.489
+Jaro Winkler similarity scores how alike two strings are, from zero to one: useful for spotting typos.
+
+60
+00:05:43.039 --> 00:05:47.949
+Tbilisi with a typo scores almost one, while Batumi scores well under a half.
+
+61
+00:05:48.499 --> 00:05:53.424
+And collect union merges arrays from many rows into one array, without duplicates.
+
+62
+00:05:54.724 --> 00:05:56.290
+And a few more, worth knowing.
+
+63
+00:05:56.840 --> 00:06:03.478
+Metric views define business metrics, like revenue, once, so every query uses the same definition.
+
+64
+00:06:04.028 --> 00:06:08.378
+Data frame plotting draws charts straight from a Spark data frame, with Plotly.
+
+65
+00:06:08.928 --> 00:06:15.772
+Structured logging writes Spark's logs as JSON lines, with named fields, so log tools can filter them.
+
+66
+00:06:16.322 --> 00:06:22.310
+Small queries can skip the shuffle and run as one task, and Spark can cache data in Arrow format.
+
+67
+00:06:22.860 --> 00:06:31.661
+And the web UI has a dark mode, and a query plan view that shows the plan before and after Spark's runtime optimizations, side by side.
+
+68
+00:06:33.861 --> 00:06:36.077
+Part two: how it was done in Spark 3.
+
+69
+00:06:36.627 --> 00:06:40.517
+The goal: see the workarounds for four of these features, and what had none.
+
+70
+00:06:41.817 --> 00:06:46.748
+Without with recursive, a hierarchy meant a Python loop, with one query per level.
+
+71
+00:06:47.298 --> 00:06:52.879
+It runs until a level comes back empty, and each count in the loop is a separate Spark job.
+
+72
+00:06:53.429 --> 00:06:55.543
+The same result, with a lot more code.
+
+73
+00:06:56.843 --> 00:07:02.049
+Without qualify, the window function went inside a subquery, and the filter outside it.
+
+74
+00:07:02.599 --> 00:07:08.647
+Without as-of join, you joined each trade to every earlier price, then kept the latest one per trade.
+
+75
+00:07:09.197 --> 00:07:12.001
+The same results, each with an extra subquery.
+
+76
+00:07:13.301 --> 00:07:19.023
+For JSON, you wrote the schema by hand, parsed the text with from JSON, and exploded the array.
+
+77
+00:07:19.573 --> 00:07:22.636
+Positions started at zero, so you added one yourself.
+
+78
+00:07:23.186 --> 00:07:30.071
+And the new syntax itself, like qualify, or with recursive, is just a parse error on Spark 3 point 5.
+
+79
+00:07:31.371 --> 00:07:34.826
+The other features had no built-in equivalent in Spark 3.
+
+80
+00:07:35.376 --> 00:07:39.565
+Vector math meant Python UDFs, or arrays and aggregate.
+
+81
+00:07:40.115 --> 00:07:46.816
+Geospatial data meant WKB stored as plain binary, plus a library such as Apache Sedona.
+
+82
+00:07:47.366 --> 00:07:52.602
+A time of day was a string, or a number of seconds, and timestamps stopped at microseconds.
+
+83
+00:07:53.902 --> 00:07:54.825
+So, let's sum up!
+
+84
+00:07:55.375 --> 00:08:03.081
+With recursive walks hierarchies, qualify filters on window functions, and as-of join matches the latest earlier row.
+
+85
+00:08:03.631 --> 00:08:11.956
+Vector functions and the nearest by join compare embeddings, and JSON table and unnest turn JSON and arrays into rows.
+
+86
+00:08:12.506 --> 00:08:18.688
+Geometry and geography store shapes, while time and nanosecond timestamps still sit behind settings.
+
+87
+00:08:19.238 --> 00:08:24.267
+Plus small helpers, for time buckets, counters, similar strings, and merging arrays.
+
+88
+00:08:24.817 --> 00:08:31.033
+In Spark 3, you had Python loops, subqueries, and hand-written schemas, or nothing built in at all.
+
+89
+00:08:32.333 --> 00:08:38.495
+Want to try it yourself? Open the more batch features notebook in the Spark 4 lab, and run every cell.
+
+90
+00:08:39.045 --> 00:08:45.515
+For everything else that's new, see the Spark 4 point 3 release notes, and the Spark SQL reference.
+
+91
+00:08:46.065 --> 00:08:56.706
+Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+
+92
+00:08:57.256 --> 00:08:59.356
+And that's the end of our Spark 4 course!
+
+93
+00:08:59.906 --> 00:09:01.920
+Thanks for watching, and happy querying!

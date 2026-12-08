@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new in Spark 4 · video course</title>
+<meta name="description" content="12 short video lectures on what's new in Apache Spark 4, presented by Ana and Mariami, with subtitles, notebooks and a Docker lab.">
+<link rel="icon" href="assets/posters/00.jpg">
+<style>
+  :root {
+    --bg: #F7F6F2; --surface: #FFFFFF; --text: #1F1E1C; --muted: #6B6862; --line: #E6E3DC;
+    --accent: #A3355E; --soft: #F5E0E8;
+    --radius: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  a { color: inherit; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .88em; background: rgba(0,0,0,.06);
+         padding: 1px 5px; border-radius: 5px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 40px 0 24px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+             color: var(--accent); background: var(--soft); padding: 4px 12px; border-radius: 99px; transition: all .3s; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 14px 0 10px; letter-spacing: -.02em; }
+  .tagline { font-size: 19px; color: var(--muted); margin: 0; max-width: 720px; }
+  .toplinks { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 15px; font-weight: 600;
+          padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); }
+  .pill:hover, .pill:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
+
+  .player { background: var(--surface); border-radius: var(--radius); overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 30px rgba(0,0,0,.06); border-top: 6px solid var(--accent);
+            transition: border-color .3s; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #111; }
+  .info { padding: 20px 24px 24px; }
+  .num { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .info h2 { margin: 4px 0 6px; font-size: 26px; line-height: 1.2; }
+  .line { margin: 0 0 14px; color: var(--muted); font-size: 17px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+  .meta img { width: 36px; height: 36px; border-radius: 50%; }
+  .meta b { color: var(--text); }
+  .actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; padding: 8px 14px;
+         border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); }
+  .btn:hover, .btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover, .btn.primary:focus-visible { filter: brightness(1.1); color: #fff; }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: calc(100vh - 40px);
+          overflow-y: auto; position: sticky; top: 20px; padding-right: 4px; }
+  @media (max-width: 960px) { .list { max-height: none; position: static; } }
+  .item { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: grid;
+          grid-template-columns: 112px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 12px;
+          background: var(--surface); border: 1.5px solid transparent; border-left: 5px solid var(--c); }
+  .item:hover, .item:focus-visible { border-color: var(--c); outline: none; }
+  .item[aria-current="true"] { background: var(--s); border-color: var(--c); }
+  .item img { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+  .item .n { font-size: 12px; font-weight: 700; color: var(--c); letter-spacing: .05em; text-transform: uppercase; }
+  .item .t { font-size: 15px; font-weight: 600; line-height: 1.25; display: block; margin: 1px 0 2px; }
+  .item .w { font-size: 13px; color: var(--muted); }
+
+  section { padding: 56px 0 8px; }
+  section h3 { font-size: 28px; margin: 0 0 18px; letter-spacing: -.01em; }
+  .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border-radius: var(--radius); padding: 22px; display: flex; gap: 18px; align-items: center;
+          border: 1.5px solid var(--line); }
+  .card img { width: 96px; height: 96px; border-radius: 50%; flex: none; }
+  .card b { font-size: 20px; }
+  .card p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: s; }
+  .step { background: var(--surface); border-radius: var(--radius); padding: 18px 20px; border: 1.5px solid var(--line); }
+  .step::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 28px; height: 28px;
+                  border-radius: 50%; background: var(--soft); color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  .step b { display: block; }
+  .step span { color: var(--muted); font-size: 15px; }
+  pre { background: #1E1E24; color: #E6E4DC; padding: 18px 20px; border-radius: 12px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+  pre .c { color: #8C919B; }
+  footer { padding: 48px 0 40px; color: var(--muted); font-size: 14px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="eyebrow">Spark 4 · video course</span>
+    <h1>What's new in Spark 4 ⚡</h1>
+    <p class="tagline">12 short video lectures, about 1.5 hours, from Spark 3 muscle memory to Spark 4 superpowers.
+      Pick a lecture and press play.</p>
+    <div class="toplinks">
+      <a class="pill" href="https://github.com/AnaJap/whats-new-in-spark-4">📦 The repo: notebooks and lab</a>
+      <a class="pill" href="#run">🧪 Run the code yourself</a>
+      <a class="pill" href="#crew">👋 Meet Ana and Mariami</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="player" id="player">
+      <video id="video" controls preload="metadata" playsinline crossorigin="anonymous"></video>
+      <div class="info">
+        <div class="num" id="num"></div>
+        <h2 id="title"></h2>
+        <p class="line" id="line"></p>
+        <div class="meta"><img id="avatar" alt=""><span>with <b id="who"></b> · <span id="len"></span></span></div>
+        <div class="actions">
+          <button class="btn" id="prev" type="button">← Previous</button>
+          <button class="btn primary" id="next" type="button">Next lecture →</button>
+          <span id="links" style="display:contents"></span>
+        </div>
+        <p class="hint">Subtitles are on: switch them off with the <b>CC</b> button in the player.</p>
+      </div>
+    </div>
+
+    <nav aria-label="Lectures">
+      <ol class="list" id="list"></ol>
+    </nav>
+  </main>
+
+  <section id="crew">
+    <h3>Meet your instructors 👋</h3>
+    <div class="crew">
+      <div class="card"><img src="assets/ana.png" alt="Ana, an animated character with long wavy brown hair in a pink hoodie">
+        <div><b>Ana</b><p>Takes the even-numbered lectures. Will make you <i>love</i> an error message (see lecture 2).</p></div></div>
+      <div class="card"><img src="assets/mariami.png" alt="Mariami, an animated character with long black hair, a yellow clip and a denim jacket">
+        <div><b>Mariami</b><p>Takes the odd-numbered lectures. Has never met a nested subquery she didn't want to flatten.</p></div></div>
+    </div>
+    <p style="color:var(--muted)">Both are animated, both are tireless, and neither has ever asked for a coffee break.
+      They take turns, so every lecture comes in its own colour. 🎨</p>
+  </section>
+
+  <section>
+    <h3>How a lecture goes 🗺️</h3>
+    <div class="steps">
+      <div class="step"><b>What it is, and why it matters</b><span>A minute or two, no code yet.</span></div>
+      <div class="step"><b>How to use it in Spark 4</b><span>Small examples; the lines being talked about light up.</span></div>
+      <div class="step"><b>How it was done in Spark 3</b><span>The workarounds we all wrote, run on a real Spark 3.5. A little nostalgia, a lot of relief.</span></div>
+      <div class="step"><b>Summary</b><span>And where to dig deeper.</span></div>
+    </div>
+  </section>
+
+  <section id="run">
+    <h3>Run the code yourself 🧪</h3>
+    <p>Every example runs in a small Docker lab: JupyterLab, a Spark 4.3 cluster with two workers, a Spark Connect server,
+      and a Spark 3.5 kernel for the comparisons. You need Docker Desktop, about 3 GB of disk and about 6 GB of memory for Docker.
+      Clone <a href="https://github.com/AnaJap/whats-new-in-spark-4">the repo</a>, then:</p>
+<pre>cd 00_course_introduction
+mkdir -p notebooks &amp;&amp; cp -n ../*/*.ipynb notebooks/   <span class="c"># the lab looks for the notebooks here</span>
+docker compose up -d                                  <span class="c"># the first start downloads about 1 GB</span></pre>
+    <p>Open <b>http://localhost:8888</b> and pick a notebook. When you're done: <code>docker compose down</code>.</p>
+  </section>
+
+  <section>
+    <h3>Questions? 💬</h3>
+    <p>Ask the guild's subject matter experts, or the wider community, in <b>#data_engineering_guild</b> on Slack.</p>
+  </section>
+
+  <footer>
+    Made with <a href="https://github.com/AnaJap/lecture-video">lecture-video</a>, which turns notebooks into narrated lectures.
+    Apache Spark is a trademark of the Apache Software Foundation; this course is not affiliated with it.
+  </footer>
+</div>
+
+<script>
+const REPO = "https://github.com/AnaJap/whats-new-in-spark-4";
+const COLOURS = {
+  rose: ["#A3355E", "#F5E0E8"], violet: ["#6B3FA0", "#EAE2F3"], terracotta: ["#A4472A", "#F7E4DF"], green: ["#0F6E56", "#E1F5EE"],
+  teal: ["#0B6477", "#DEF3F7"], blue: ["#1F5FAD", "#DEE9F7"], indigo: ["#3D4AA6", "#E1E4F4"], graphite: ["#3E4A57", "#E7EAEE"],
+};
+const nb = dir => [["📓 Notebook", `${REPO}/blob/main/${dir}/${dir}.ipynb`]];
+const LECTURES = [
+  ["00_course_introduction", "Course introduction", "The Spark 4 releases, the ten features, and the lab", "Ana", "5:28", "rose",
+    [["📄 Course notes", `${REPO}/blob/main/00_course_introduction/00_course_introduction.md`],
+     ["🐳 Docker lab", `${REPO}/tree/main/00_course_introduction`]]],
+  ["01_spark_connect", "Spark Connect and the lightweight Python client", "Your laptop talks, the cluster works", "Mariami", "9:25", "violet"],
+  ["02_ansi_mode", "ANSI SQL mode is on by default", "Bad data fails loudly now, instead of quietly turning into NULL", "Ana", "7:57", "terracotta"],
+  ["03_variant", "The VARIANT type for semi-structured data", "JSON that keeps changing shape, stored fast", "Mariami", "8:06", "green"],
+  ["04_declarative_pipelines", "Spark Declarative Pipelines", "Say which tables you want; Spark works out the order", "Ana", "8:29", "teal"],
+  ["05_python_data_sources", "Python Data Source API", "A real connector, in plain Python", "Mariami", "8:51", "blue"],
+  ["06_python_udtfs_and_arrow_udfs", "Python UDTFs and Arrow-native functions", "One row in, many rows out, and Arrow all the way", "Ana", "8:20", "indigo"],
+  ["07_sql_pipe_syntax", "SQL pipe syntax", "Queries that read top to bottom, `|>` by `|>`", "Mariami", "6:14", "graphite"],
+  ["08_sql_scripting", "SQL scripting, session variables and SQL functions", "Variables, loops and IFs, all in SQL", "Ana", "7:19", "rose"],
+  ["09_change_data_capture", "Change Data Capture (CDC)", "Reading changes, and applying them: SCD Type 1 and 2", "Mariami", "8:24", "violet"],
+  ["10_collations", "String collations", "`'Tbilisi' = 'TBILISI'`, finally", "Ana", "5:51", "terracotta"],
+  ["11_more_batch_features", "More new batch features, in brief", "`WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends", "Mariami", "9:04", "green"],
+].map(([dir, title, line, who, len, colour, links], n) => ({ n, dir, title, line, who, len, colour, links: links || nb(dir) }));
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const pad = n => String(n).padStart(2, "0");
+const video = $("video");
+let current = -1;
+
+// the playlist
+$("list").innerHTML = LECTURES.map(l => {
+  const [c, s] = COLOURS[l.colour];
+  return `<li><button class="item" type="button" data-n="${l.n}" style="--c:${c};--s:${s}">
+    <img src="assets/posters/${pad(l.n)}.jpg" alt="" loading="lazy">
+    <span><span class="n">Lecture ${l.n}</span><span class="t">${esc(l.title)}</span>
+    <span class="w">${l.who} · ${l.len}</span></span></button></li>`;
+}).join("");
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".item");
+  if (b) { show(+b.dataset.n, true); $("player").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+
+function show(n, play) {
+  if (n === current || !LECTURES[n]) return;
+  current = n;
+  const l = LECTURES[n], [c, s] = COLOURS[l.colour];
+  document.documentElement.style.setProperty("--accent", c);
+  document.documentElement.style.setProperty("--soft", s);
+
+  // the video, its poster and its subtitles (a fresh <track> per lecture, switched on)
+  video.pause();
+  video.querySelectorAll("track").forEach(t => t.remove());
+  video.poster = `assets/posters/${pad(n)}.jpg`;
+  video.src = `${l.dir}/${l.dir}.mp4`;
+  const track = Object.assign(document.createElement("track"),
+    { kind: "subtitles", label: "English", srclang: "en", src: `${l.dir}/${l.dir}.vtt`, default: true });
+  video.appendChild(track);
+  track.addEventListener("load", () => { track.track.mode = "showing"; });
+  track.track.mode = "showing";
+  video.setAttribute("aria-label", `Lecture ${n}: ${l.title}`);
+
+  $("num").textContent = `Lecture ${n} of ${LECTURES.length - 1}`;
+  $("title").textContent = l.title;
+  $("line").innerHTML = md(l.line);
+  $("who").textContent = l.who;
+  $("len").textContent = l.len;
+  $("avatar").src = `assets/${l.who.toLowerCase()}.png`;
+  $("prev").disabled = n === 0;
+  $("next").disabled = n === LECTURES.length - 1;
+  $("links").innerHTML = l.links.map(([t, u]) => `<a class="btn" href="${u}">${t}</a>`).join("")
+    + `<a class="btn" href="${REPO}/raw/main/${l.dir}/${l.dir}.mp4">⬇ Download</a>`;
+  document.title = `${n}. ${l.title} · What's new in Spark 4`;
+  document.querySelectorAll(".item").forEach(b => b.setAttribute("aria-current", +b.dataset.n === n ? "true" : "false"));
+  // keep the current lecture visible in the list, scrolling the list only (never the page)
+  const list = $("list"), it = document.querySelector(`.item[data-n="${n}"]`);
+  if (list.scrollHeight > list.clientHeight
+      && (it.offsetTop < list.scrollTop || it.offsetTop + it.offsetHeight > list.scrollTop + list.clientHeight))
+    list.scrollTop = it.offsetTop - 8;
+  history.replaceState(null, "", `#lecture-${pad(n)}`);
+  if (play) video.play().catch(() => {});
+}
+
+$("prev").addEventListener("click", () => show(current - 1, true));
+$("next").addEventListener("click", () => show(current + 1, true));
+video.addEventListener("ended", () => { if (current < LECTURES.length - 1) $("next").focus(); });
+window.addEventListener("hashchange", () => fromHash(true));
+function fromHash(play) {
+  const m = location.hash.match(/^#lecture-(\d+)$/);
+  show(m ? Math.min(+m[1], LECTURES.length - 1) : 0, play);
+}
+fromHash(false);
+</script>
+</body>
+</html>

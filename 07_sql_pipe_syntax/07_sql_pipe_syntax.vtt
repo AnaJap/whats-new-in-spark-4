@@ -1,0 +1,313 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.374
+Hi everyone, and welcome to lecture seven!
+
+2
+00:00:03.924 --> 00:00:07.486
+Today: SQL pipe syntax, a new way to write SQL.
+
+3
+00:00:08.036 --> 00:00:09.751
+So, what's wrong with the old way?
+
+4
+00:00:10.551 --> 00:00:16.834
+Nothing is wrong, exactly. But SQL is written in an odd order: select first, and from later.
+
+5
+00:00:17.384 --> 00:00:21.534
+With pipes, you write a query as a chain of steps, read from top to bottom.
+
+6
+00:00:22.084 --> 00:00:24.399
+And that's the same order Spark runs them in.
+
+7
+00:00:25.699 --> 00:00:26.930
+Here's what it looks like.
+
+8
+00:00:27.480 --> 00:00:29.598
+You start with a table: from sales.
+
+9
+00:00:30.148 --> 00:00:35.615
+Then you keep adding steps, each one after a pipe: a vertical bar, and a greater than sign.
+
+10
+00:00:36.165 --> 00:00:37.956
+Aggregate the revenue per region.
+
+11
+00:00:38.506 --> 00:00:41.965
+And sort it. Each step works on the result of the step before.
+
+12
+00:00:43.265 --> 00:00:44.598
+So, why does this matter?
+
+13
+00:00:45.398 --> 00:00:50.955
+Ordinary SQL is written in an odd order: select comes first, and from comes later.
+
+14
+00:00:51.505 --> 00:00:57.179
+And logic with several steps turns into nested subqueries, or a long list of CTEs.
+
+15
+00:00:57.729 --> 00:01:04.756
+With pipes, each step works on the result of the one before, so queries are easier to read, extend, and debug.
+
+16
+00:01:05.306 --> 00:01:09.112
+And you don't have to choose: pipes and normal SQL mix freely.
+
+17
+00:01:10.412 --> 00:01:13.107
+Pipe syntax arrived in Spark 4 point 0.
+
+18
+00:01:13.657 --> 00:01:20.057
+And 4 point 2 allowed aggregates inside a select step, and a shorter pipe: a single vertical bar.
+
+19
+00:01:21.357 --> 00:01:26.597
+Our data: a sales table, with seven orders, across three regions and three products.
+
+20
+00:01:27.147 --> 00:01:32.558
+Notice the last one: a test order, with ninety nine apples, that we'll always filter out.
+
+21
+00:01:33.108 --> 00:01:38.013
+And a small regions table names each region's manager: Nina, Sam, and Eka.
+
+22
+00:01:40.213 --> 00:01:43.481
+Part one point one: a query as a pipeline of steps.
+
+23
+00:01:44.031 --> 00:01:49.817
+The goal: write a full query as steps. Filter, add a column, group, filter again, and sort.
+
+24
+00:01:51.117 --> 00:01:55.192
+Here's a full query, as a pipeline. Let's read it from top to bottom.
+
+25
+00:01:55.742 --> 00:01:58.683
+Start from the sales table, and drop the test orders.
+
+26
+00:01:59.233 --> 00:02:03.403
+Extend adds a column: revenue, the quantity times the unit price.
+
+27
+00:02:03.953 --> 00:02:08.102
+Aggregate groups by region: the total revenue, and the number of orders.
+
+28
+00:02:08.652 --> 00:02:12.981
+A where after an aggregate works like having: keep the regions with more than eight.
+
+29
+00:02:13.531 --> 00:02:15.490
+And sort by revenue, from the highest.
+
+30
+00:02:16.040 --> 00:02:20.454
+South leads with twenty one, then east, then north, each with two orders.
+
+31
+00:02:22.654 --> 00:02:25.691
+Part one point two: debug by cutting the pipeline.
+
+32
+00:02:26.241 --> 00:02:31.371
+The goal: see the intermediate result of any step, by running the query up to that point.
+
+33
+00:02:32.671 --> 00:02:34.750
+Want to see what the aggregate step receives?
+
+34
+00:02:35.550 --> 00:02:38.050
+Just cut the query before it, and add a limit.
+
+35
+00:02:38.600 --> 00:02:42.351
+Here are the first three rows, with the new revenue column at the end.
+
+36
+00:02:42.901 --> 00:02:45.214
+No need to rewrite anything as a subquery!
+
+37
+00:02:47.414 --> 00:02:49.768
+Part one point three: more operators.
+
+38
+00:02:50.318 --> 00:02:55.350
+The goal: join, replace and drop columns, name a step, and pivot, all as pipe steps.
+
+39
+00:02:56.650 --> 00:02:59.014
+As gives the result so far a name: s.
+
+40
+00:02:59.564 --> 00:03:02.388
+Join adds the managers, using the region column.
+
+41
+00:03:02.938 --> 00:03:07.543
+Set replaces a column: here, the prices, with eighteen percent VAT.
+
+42
+00:03:08.093 --> 00:03:10.321
+Drop removes a column: the order id.
+
+43
+00:03:10.871 --> 00:03:13.287
+Then we select the columns we want, and sort.
+
+44
+00:03:13.837 --> 00:03:19.626
+Each manager's products, with the new prices: Eka's apples now cost one point five three.
+
+45
+00:03:20.926 --> 00:03:22.953
+And pivot turns rows into columns.
+
+46
+00:03:23.503 --> 00:03:27.492
+We get one column per product, with the quantity sold in each region.
+
+47
+00:03:28.042 --> 00:03:33.116
+A region that never sold a product gets null: no plums in the east, or in the north.
+
+48
+00:03:35.316 --> 00:03:41.416
+Part one point four, new in Spark 4 point 2: aggregates inside select, and a shorter pipe.
+
+49
+00:03:41.966 --> 00:03:47.009
+The goal: group inside a select step, and write a single bar instead of the pipe arrow.
+
+50
+00:03:48.309 --> 00:03:52.700
+Since 4 point 2, a single vertical bar works, instead of the pipe arrow.
+
+51
+00:03:53.250 --> 00:03:58.148
+And a select step can now aggregate, with group by, just like in normal SQL.
+
+52
+00:03:58.698 --> 00:04:02.397
+Pears sold seventeen units, apples fifteen, and plums four.
+
+53
+00:04:04.597 --> 00:04:07.650
+Part one point five: mix with normal SQL.
+
+54
+00:04:08.200 --> 00:04:13.171
+The goal: add pipe steps after any query, like a classic select, or a CTE.
+
+55
+00:04:14.471 --> 00:04:20.570
+This query starts the classic way: a CTE that keeps the big orders, with five items or more.
+
+56
+00:04:21.120 --> 00:04:23.181
+And an ordinary select reads from it.
+
+57
+00:04:23.731 --> 00:04:27.983
+Then pipes take over: drop the test region, count per region, and sort.
+
+58
+00:04:28.533 --> 00:04:30.860
+Each region has exactly one big order.
+
+59
+00:04:33.060 --> 00:04:35.276
+Part two: how it was done in Spark 3.
+
+60
+00:04:35.826 --> 00:04:40.265
+The goal: see the same logic written inside out, with nested subqueries.
+
+61
+00:04:41.565 --> 00:04:45.594
+This cell runs on Spark 3 point 5, with the same sales table.
+
+62
+00:04:46.144 --> 00:04:50.612
+And pipe syntax simply isn't there: it's a syntax error, right at the pipe.
+
+63
+00:04:51.912 --> 00:04:56.862
+In Spark 3, the query from part one point one looked like this, written inside out.
+
+64
+00:04:57.412 --> 00:05:02.713
+You start reading in the middle: the innermost query filters the sales, and adds the revenue.
+
+65
+00:05:03.263 --> 00:05:05.157
+The next level out groups by region.
+
+66
+00:05:05.707 --> 00:05:08.138
+And the outermost query filters, and sorts.
+
+67
+00:05:08.688 --> 00:05:11.631
+Same result, but much harder to read, and to change.
+
+68
+00:05:12.181 --> 00:05:15.490
+With pipes, the steps are simply in the order Spark runs them.
+
+69
+00:05:16.790 --> 00:05:17.714
+So, let's sum up!
+
+70
+00:05:18.264 --> 00:05:22.585
+You start from a table, and add steps with pipes, read from top to bottom.
+
+71
+00:05:23.135 --> 00:05:27.715
+Extend adds a column, aggregate groups, and a where after it works like having.
+
+72
+00:05:28.265 --> 00:05:31.260
+You can cut the pipeline after any step, to debug it.
+
+73
+00:05:31.810 --> 00:05:38.180
+There's join, set, drop, as, and pivot, and since 4 point 2, aggregates in select, and the short bar.
+
+74
+00:05:38.730 --> 00:05:43.859
+And pipes mix freely with normal SQL. In Spark 3, they're just a syntax error.
+
+75
+00:05:45.159 --> 00:05:51.164
+Want to try it yourself? Open the pipe syntax notebook in the Spark 4 lab, and run every cell.
+
+76
+00:05:51.714 --> 00:05:58.290
+For the details, the Spark docs have a page on pipe syntax, and Databricks has a blog post announcing it.
+
+77
+00:05:58.840 --> 00:06:09.481
+Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+
+78
+00:06:10.031 --> 00:06:12.044
+Thanks for watching, and happy querying!
