@@ -1,353 +1,268 @@
 WEBVTT
 
-1
-00:00:00.900 --> 00:00:03.363
+00:00.900 --> 00:03.258
 Hi everyone, and welcome to lecture six!
 
-2
-00:00:03.913 --> 00:00:08.542
+00:03.958 --> 00:08.473
 Today: Python table functions, and the new Arrow native Python functions.
 
-3
-00:00:09.092 --> 00:00:10.648
-So, what's a table function?
+00:09.095 --> 00:10.429
+What's a table function?
 
-4
-00:00:11.448 --> 00:00:16.103
-A function that can return many rows for one input, and that you call like a table.
+00:11.279 --> 00:15.538
+One that can return many rows for one input. And you call it like a table.
 
-5
-00:00:16.653 --> 00:00:21.357
-And the Arrow functions work on whole batches of data at once, which makes them fast.
+00:16.012 --> 00:20.618
+The Arrow functions work on whole batches of data at once. That makes them fast.
 
-6
-00:00:21.907 --> 00:00:28.500
-Plus, a bonus: your existing Python UDFs get faster in Spark 4, without any changes.
+00:21.199 --> 00:27.552
+Plus, a bonus! Your existing Python UDFs get faster in Spark 4, with no changes at all.
 
-7
-00:00:29.800 --> 00:00:37.617
+00:28.852 --> 00:36.775
 A UDTF, a user defined table function, is a Python class whose eval method can yield any number of rows.
 
-8
-00:00:38.167 --> 00:00:44.029
+00:37.301 --> 00:43.063
 It can also take a whole table as input, split into groups, and return a summary for each group.
 
-9
-00:00:44.579 --> 00:00:49.336
+00:43.728 --> 00:48.481
 Arrow native functions receive and return Apache Arrow batches directly.
 
-10
-00:00:49.886 --> 00:00:54.542
+00:48.951 --> 00:53.632
 And regular U D Fs are Arrow optimized by default, since 4 point 2.
 
-11
-00:00:55.842 --> 00:00:57.174
-So, why does this matter?
+00:54.932 --> 00:56.062
+Why does this matter?
 
-12
-00:00:57.974 --> 00:01:07.769
-Many real tasks are one row in, many rows out: a log line into events, a document into sentences, or an API call that returns a list.
+00:56.912 --> 01:06.924
+Many real tasks are one row in, many rows out. A log line into events. A document into sentences. An API call that returns a list.
 
-13
-00:01:08.319 --> 00:01:10.980
+01:07.572 --> 01:10.233
 Others are a group of rows in, and a summary out.
 
-14
-00:01:11.530 --> 00:01:18.428
-UDTFs make both of them plain Python, that you can use from SQL, and from DataFrames.
+01:10.782 --> 01:17.102
+UDTFs turn both into plain Python, usable from SQL and from DataFrames.
 
-15
-00:01:19.728 --> 00:01:24.214
+01:18.402 --> 01:22.889
 Basic Python UDTFs first appeared in Spark 3 point 5.
 
-16
-00:01:24.764 --> 00:01:31.255
-In 4 point 0 they matured, with named arguments, better table arguments, and Spark Connect support.
+01:23.334 --> 01:29.559
+In 4 point 0 they grew up: named arguments, better table arguments, and Spark Connect support.
 
-17
-00:01:31.805 --> 00:01:36.952
+01:30.071 --> 01:35.096
 4 point 1 added the Arrow native UDTF, and the Arrow native UDF.
 
-18
-00:01:37.502 --> 00:01:42.686
+01:35.562 --> 01:40.721
 And in 4 point 2, regular U D Fs became Arrow optimized by default.
 
-19
-00:01:44.886 --> 00:01:47.969
+01:42.921 --> 01:45.911
 Part one point one: one row in, many rows out.
 
-20
-00:01:48.519 --> 00:01:55.481
+01:46.529 --> 01:53.413
 The goal: write a UDTF that yields several rows per input, and call it from Python, and from SQL.
 
-21
-00:01:56.781 --> 00:02:03.781
-A UDTF is a Python class, with the udtf decorator, and a return type: here, a word and its length.
+01:54.713 --> 02:01.749
+A UDTF is a Python class with the udtf decorator, and a return type. Here, a word and its length.
 
-22
-00:02:04.331 --> 00:02:08.325
+02:02.356 --> 02:06.275
 Its eval method gets one input, and can yield any number of rows.
 
-23
-00:02:08.875 --> 00:02:13.061
-This one splits the text into words, and yields each word, with its length.
+02:06.895 --> 02:11.067
+This one splits the text into words, and yields each word with its length.
 
-24
-00:02:13.611 --> 00:02:16.908
+02:11.531 --> 02:14.765
 We call it from Python, on the text: Spark four is here.
 
-25
-00:02:17.458 --> 00:02:19.276
-One input, and four rows out!
+02:15.390 --> 02:17.147
+One input. Four rows out!
 
-26
-00:02:20.576 --> 00:02:23.401
-Register it, and you can use it from SQL, too.
+02:18.447 --> 02:20.886
+Register it, and it works from SQL, too.
 
-27
-00:02:23.951 --> 00:02:27.316
+02:21.455 --> 02:24.745
 With lateral, it runs once for each row of another table.
 
-28
-00:02:27.866 --> 00:02:29.988
+02:25.399 --> 02:27.516
 Row one, big data, gives two words.
 
-29
-00:02:30.538 --> 00:02:35.355
-And row two, hello spark four, gives three. Each word keeps the id of its row.
+02:28.187 --> 02:32.908
+Row two, hello spark four, gives three. And each word keeps the id of its row.
 
-30
-00:02:37.555 --> 00:02:42.052
-Part one point two: a whole table in, and one summary row per group out.
+02:35.108 --> 02:39.321
+Part one point two: a whole table in, one summary row per group out.
 
-31
-00:02:42.602 --> 00:02:49.130
+02:39.882 --> 02:46.331
 The goal: pass a whole table to a UDTF, split it by customer, and emit one summary per group.
 
-32
-00:02:50.430 --> 00:02:54.315
+02:47.631 --> 02:51.484
 We're on the lab's Spark 4 point 3 cluster, with four executors.
 
-33
-00:02:54.865 --> 00:02:57.860
+02:52.171 --> 02:55.266
 Our data: five orders, from Alice, Bob, and Carol.
 
-34
-00:02:58.410 --> 00:03:02.636
-And we register them as a view called orders, so SQL can see them.
+02:55.755 --> 02:59.827
+We register them as a view called orders, so SQL can see them.
 
-35
-00:03:03.936 --> 00:03:10.216
+03:01.127 --> 03:07.344
 This UDTF summarizes one customer: the number of orders, the total, and the biggest order.
 
-36
-00:03:10.766 --> 00:03:13.571
+03:07.937 --> 03:10.713
 Init starts the counters, once for each instance.
 
-37
-00:03:14.121 --> 00:03:17.584
+03:11.291 --> 03:14.755
 Eval sees the rows one by one, and updates the counters.
 
-38
-00:03:18.134 --> 00:03:21.564
-And terminate runs at the end, and yields one summary row.
+03:15.336 --> 03:19.014
+And terminate runs at the very end, and yields one summary row.
 
-39
-00:03:22.864 --> 00:03:30.169
-Table orders passes the whole table in, and partition by customer gives each customer's rows to their own instance.
+03:20.314 --> 03:27.521
+Table orders passes the whole table in. Partition by customer gives each customer's rows to their own instance.
 
-40
-00:03:30.719 --> 00:03:35.925
-Alice: two orders, thirty seven point five in total, and the biggest is twenty five.
+03:28.086 --> 03:33.049
+Alice: two orders, thirty seven point five in total. The biggest? Twenty five.
 
-41
-00:03:36.475 --> 00:03:40.384
-Bob: two orders, seventy five in total, and the biggest is sixty.
+03:33.658 --> 03:37.042
+Bob: two orders, seventy five in total, the biggest sixty.
 
-42
-00:03:40.934 --> 00:03:42.793
-And Carol, with one order of eight.
+03:37.673 --> 03:39.782
+And Carol, with a single order of eight.
 
-43
-00:03:43.343 --> 00:03:46.452
-One summary row per group, written in plain Python.
+03:40.354 --> 03:43.019
+One summary row per group, in plain Python.
 
-44
-00:03:48.652 --> 00:03:53.321
+03:45.219 --> 03:49.600
 Part one point three, new in Spark 4 point 1: the Arrow UDTF.
 
-45
-00:03:53.871 --> 00:03:58.724
+03:50.213 --> 03:55.040
 The goal: work on whole Arrow batches, column by column, instead of single rows.
 
-46
-00:04:00.024 --> 00:04:07.120
-With the Arrow UDTF decorator, eval gets a whole record batch: many rows at once, stored as columns.
+03:56.340 --> 04:03.611
+With the Arrow UDTF decorator, eval gets a whole record batch. Many rows at once, stored as columns.
 
-47
-00:04:07.670 --> 00:04:09.892
+04:04.190 --> 04:06.456
 It takes the amount column, as one array.
 
-48
-00:04:10.442 --> 00:04:16.525
+04:06.897 --> 04:13.037
 And it yields an Arrow table: the order id, the amount, and the amount with eighteen percent VAT.
 
-49
-00:04:17.075 --> 00:04:21.822
-Pie arrow compute does the math on the whole column at once, with no Python loop.
+04:13.593 --> 04:17.943
+Pie arrow compute does the math on the whole column at once. No Python loop.
 
-50
-00:04:23.122 --> 00:04:26.958
+04:19.243 --> 04:23.127
 We call it with the orders table, passed in as a table argument.
 
-51
-00:04:27.508 --> 00:04:33.560
-Every order gets its amount with VAT: twelve point five becomes fourteen point seven five.
+04:23.645 --> 04:29.567
+Every order gets its amount with VAT. Twelve point five becomes fourteen point seven five.
 
-52
-00:04:34.110 --> 00:04:40.223
-No row by row Python calls, and no pandas conversion, so it's fast, and the types stay exact.
+04:30.015 --> 04:35.933
+No row by row Python calls, no pandas conversion. So it's fast, and the types stay exact.
 
-53
-00:04:42.423 --> 00:04:46.988
+04:38.133 --> 04:42.599
 Part one point four, also new in 4 point 1: the Arrow UDF.
 
-54
-00:04:47.538 --> 00:04:52.718
+04:43.085 --> 04:48.175
 The goal: write a function that takes an Arrow array, and returns an array of the same length.
 
-55
-00:04:54.018 --> 00:05:01.739
-The Arrow UDF is the scalar version: it gets a batch of values as an Arrow array, and returns one of the same length.
+04:49.475 --> 04:57.400
+The Arrow UDF is the scalar version. It gets a batch of values as an Arrow array, and returns one of the same length.
 
-56
-00:05:02.289 --> 00:05:06.540
+04:57.874 --> 05:02.097
 This one adds an exclamation mark to every name, and turns it upper case.
 
-57
-00:05:07.090 --> 00:05:11.773
-Alice comes out in capitals, with an exclamation mark, and so do Bob and Carol.
+05:02.766 --> 05:07.223
+Alice comes out in capitals, with an exclamation mark. So do Bob and Carol!
 
-58
-00:05:13.973 --> 00:05:20.607
+05:09.423 --> 05:15.748
 Part one point five, new in 4 point 2: regular U D Fs are Arrow optimized by default.
 
-59
-00:05:21.157 --> 00:05:26.794
+05:16.394 --> 05:22.084
 The goal: see plain Python U D Fs move their data with Arrow, with no code changes.
 
-60
-00:05:28.094 --> 00:05:30.225
-And here's good news for your existing code.
+05:23.384 --> 05:25.663
+Now, some good news for your existing code.
 
-61
-00:05:30.775 --> 00:05:37.167
-The setting is true: Python U D Fs now move data between the JVM and Python with Arrow.
+05:26.328 --> 05:32.766
+The setting is true. Python U D Fs now move data between the JVM and Python with Arrow.
 
-62
-00:05:37.717 --> 00:05:42.430
-This is a plain, row at a time function, that adds VAT to one amount.
+05:33.437 --> 05:38.021
+This is a plain, row at a time function that adds VAT to one amount.
 
-63
-00:05:42.980 --> 00:05:46.552
+05:38.633 --> 05:41.937
 Same results as before, and not a single change to the code.
 
-64
-00:05:47.102 --> 00:05:52.455
-And if you ever need the old way, you can opt out per function, with use arrow equals false.
+05:42.568 --> 05:46.539
+Need the old way? Opt out per function, with use arrow equals false.
 
-65
-00:05:54.655 --> 00:05:56.871
+05:48.739 --> 05:50.861
 Part two: how it was done in Spark 3.
 
-66
-00:05:57.421 --> 00:06:02.922
+05:51.340 --> 05:56.712
 The goal: see what already worked in 3 point 5, and the older ways to get the same results.
 
-67
-00:06:04.222 --> 00:06:07.518
+05:58.012 --> 06:01.307
 This cell runs on Spark 3 point 5, in local mode.
 
-68
-00:06:08.068 --> 00:06:15.383
+06:01.878 --> 06:09.141
 Basic Python UDTFs already exist in 3 point 5, so the same split words class works there.
 
-69
-00:06:15.933 --> 00:06:19.102
-Spark three point five: four words, and four rows.
+06:09.789 --> 06:12.781
+Spark three point five: four words, four rows.
 
-70
-00:06:19.652 --> 00:06:25.078
-But the Arrow native functions don't exist yet: it cannot import the Arrow UDTF.
+06:13.315 --> 06:19.504
+But the Arrow native functions don't exist yet. It can't even import the Arrow UDTF.
 
-71
-00:06:26.378 --> 00:06:30.253
+06:20.804 --> 06:24.680
 In Spark 3, the vectorized option was the pandas UDF.
 
-72
-00:06:30.803 --> 00:06:34.839
-Each Arrow batch is converted to a pandas series, and then back again.
+06:25.319 --> 06:29.599
+Each Arrow batch is converted to a pandas series. And then back again.
 
-73
-00:06:35.389 --> 00:06:41.814
-It gives the same numbers as our Arrow UDTF: fourteen point seven five for the first order.
+06:30.207 --> 06:35.802
+Same numbers as our Arrow UDTF: fourteen point seven five for the first order.
 
-74
-00:06:42.364 --> 00:06:45.564
-But with that extra conversion step, on every batch.
+06:36.413 --> 06:39.785
+Just with that extra conversion step, on every batch.
 
-75
-00:06:46.864 --> 00:06:52.769
-And before 3 point 5, one row in, many rows out meant a UDF that returned an array.
+06:41.085 --> 06:46.862
+And before 3 point 5? One row in, many rows out meant a UDF that returned an array.
 
-76
-00:06:53.319 --> 00:06:56.163
+06:47.444 --> 06:50.374
 Followed by explode, to turn the array into rows.
 
-77
-00:06:56.713 --> 00:06:59.062
+06:50.843 --> 06:53.157
 It works: big, data, hello, and spark.
 
-78
-00:06:59.612 --> 00:07:06.166
-And in 3 point 5, regular U D Fs aren't Arrow optimized by default: the setting is false.
+06:53.821 --> 07:00.872
+And in 3 point 5, regular U D Fs aren't Arrow optimized by default. The setting is false.
 
-79
-00:07:07.466 --> 00:07:08.387
+07:02.172 --> 07:03.051
 So, let's sum up!
 
-80
-00:07:08.937 --> 00:07:16.365
-A UDTF yields any number of rows per input, and you call it from Python, or from SQL with lateral.
+07:03.751 --> 07:10.685
+A UDTF yields any number of rows per input. Call it from Python, or from SQL with lateral.
 
-81
-00:07:16.915 --> 00:07:22.838
+07:11.307 --> 07:17.435
 Table, with partition by, sends each group to its own instance, and terminate emits the summary.
 
-82
-00:07:23.388 --> 00:07:29.381
+07:17.898 --> 07:23.443
 The new Arrow UDTF and Arrow UDF work on whole Arrow batches, with no pandas step.
 
-83
-00:07:29.931 --> 00:07:36.492
-Regular U D Fs are Arrow optimized by default, so existing code gets faster without changes.
+07:24.082 --> 07:30.234
+Regular U D Fs are Arrow optimized by default, so existing code gets faster, for free.
 
-84
-00:07:37.042 --> 00:07:46.540
-And in Spark 3, you had basic UDTFs in 3 point 5, pandas U D Fs for batches, and arrays with explode before that.
+07:30.736 --> 07:39.939
+And in Spark 3: basic UDTFs in 3 point 5, pandas U D Fs for batches, and arrays with explode before that.
 
-85
-00:07:47.840 --> 00:07:54.000
+07:41.239 --> 07:47.179
 Want to try it yourself? Open the UDTF notebook in the Spark 4 lab, and run every cell.
 
-86
-00:07:54.550 --> 00:08:04.109
+07:47.860 --> 07:57.419
 For the details, the Spark docs have tutorials on Python UDTFs and on Arrow UDTFs, and Apache Arrow has its own site.
 
-87
-00:08:04.659 --> 00:08:15.300
-Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+07:58.031 --> 08:00.789
+Got a question, or something to discuss with colleagues?
 
-88
-00:08:15.850 --> 00:08:17.766
+08:01.639 --> 08:09.631
+Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild community channel on Slack.
+
+08:10.122 --> 08:11.970
 Thanks for watching, and happy coding!

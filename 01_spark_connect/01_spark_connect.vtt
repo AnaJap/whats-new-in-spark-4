@@ -1,397 +1,316 @@
 WEBVTT
 
-1
-00:00:00.900 --> 00:00:03.292
+00:00.900 --> 00:03.187
 Hi everyone, and welcome to lecture one!
 
-2
-00:00:03.842 --> 00:00:07.729
-Today: Spark Connect, the feature that ranks number one in this course.
+00:03.887 --> 00:07.869
+Today: Spark Connect. It's number one on our list, and for good reason.
 
-3
-00:00:08.279 --> 00:00:09.654
-So, what's so big about it?
+00:08.384 --> 00:09.610
+So what's the big deal?
 
-4
-00:00:10.454 --> 00:00:14.329
+00:10.460 --> 00:14.335
 In Spark 3, your Python program was the Spark driver itself.
 
-5
-00:00:14.879 --> 00:00:21.567
-In Spark 4, it can be a small client, that describes the work, and sends it to a Spark server somewhere else.
+00:14.903 --> 00:21.208
+In Spark 4, it can be a small client. It describes the work, and sends it to a Spark server somewhere else.
 
-6
-00:00:22.117 --> 00:00:26.082
-The code you write barely changes, but where it runs changes completely.
+00:21.705 --> 00:25.056
+Your code barely changes. Where it runs changes completely.
 
-7
-00:00:27.382 --> 00:00:29.006
+00:26.356 --> 00:27.910
 Let's put the two side by side.
 
-8
-00:00:29.556 --> 00:00:35.884
-In classic PySpark, your program is the Spark driver. With Spark Connect, it's just a small client.
+00:28.538 --> 00:34.529
+Classic PySpark? Your program is the Spark driver. Spark Connect? It's just a small client.
 
-9
-00:00:36.434 --> 00:00:46.952
-Classic Python talks to a JVM right next to it, through a bridge called Py4J. A Connect client talks to a server over the network, with gRPC.
+00:35.176 --> 00:40.522
+Classic Python talks to a JVM right next to it, through a bridge called Py4J.
 
-10
-00:00:47.502 --> 00:00:52.620
-So the client doesn't need Java at all, or the five hundred megabytes of full PySpark.
+00:41.107 --> 00:45.314
+A Connect client talks to a server over the network, with gRPC.
 
-11
-00:00:53.170 --> 00:00:59.168
-If your notebook runs out of memory, it only crashes your own process, not a driver that others share.
+00:45.902 --> 00:51.184
+So the client needs no Java at all, and none of the five hundred megabytes of full PySpark.
 
-12
-00:00:59.718 --> 00:01:03.957
-And the server can be upgraded, without rebuilding every app that uses it.
+00:51.706 --> 00:57.808
+Notebook runs out of memory? It only crashes your own process, not a driver everyone shares.
 
-13
-00:01:05.257 --> 00:01:06.328
+00:58.448 --> 01:02.628
+And the server can be upgraded without rebuilding every app that uses it.
+
+01:03.928 --> 01:05.052
 So how does it work?
 
-14
-00:01:07.128 --> 00:01:11.946
-The client turns your DataFrame code into a query plan, a description of the work.
+01:05.902 --> 01:10.853
+The client turns your DataFrame code into a query plan: a description of the work.
 
-15
-00:01:12.496 --> 00:01:19.439
+01:11.399 --> 01:18.830
 Building a DataFrame only builds that description. Nothing is sent until an action, like show, or collect.
 
-16
-00:01:19.989 --> 00:01:24.404
-Then the plan goes over the network, with gRPC, to the Spark server.
+01:19.271 --> 01:23.961
+Then the plan travels over the network, with gRPC, to the Spark server.
 
-17
-00:01:24.954 --> 00:01:31.539
-The server runs it, with all of Spark's usual optimizations, and streams the results back as Arrow data.
+01:24.527 --> 01:30.768
+The server runs it with all of Spark's usual optimizations, and streams the results back as Arrow data.
 
-18
-00:01:32.089 --> 00:01:39.467
-Think of it as ordering from a restaurant, instead of building a whole kitchen at home: you send the order, and the meal comes back.
+01:31.236 --> 01:36.854
+Think of a restaurant. You don't build a whole kitchen at home. You send the order, and the meal comes back.
 
-19
-00:01:40.767 --> 00:01:46.695
+01:38.154 --> 01:43.956
 Spark Connect isn't brand new. Spark 3 point 4 and 3 point 5 had an early preview.
 
-20
-00:01:47.245 --> 00:01:55.892
-Spark 4 point 0 made it real: near-complete API coverage, a separate thin client package, and the Spark API mode switch.
+01:44.629 --> 01:46.382
+Spark 4 point 0 made it real!
 
-21
-00:01:56.442 --> 00:02:03.232
+01:47.082 --> 01:53.259
+Near-complete API coverage, a separate thin client package, and the Spark API mode switch.
+
+01:53.864 --> 02:00.578
 4 point 1 made machine learning over Connect generally available, and added a JDBC driver.
 
-22
-00:02:03.782 --> 00:02:08.552
-And 4 point 3 adds REST endpoints, for inspecting the sessions on a server.
+02:01.249 --> 02:05.862
+And 4 point 3 adds REST endpoints, for peeking at the sessions on a server.
 
-23
-00:02:10.752 --> 00:02:13.950
+02:08.062 --> 02:11.225
 Part one point one: connect to a remote Spark server.
 
-24
-00:02:14.500 --> 00:02:20.362
+02:11.706 --> 02:17.768
 The goal: open a session on a server with one line, and see that the rest of your code stays the same.
 
-25
-00:02:21.662 --> 00:02:26.601
-The first line reads the server's address, which starts with S C, for Spark Connect.
+02:19.068 --> 02:24.211
+The first line reads the server's address. It starts with S C, for Spark Connect.
 
-26
-00:02:27.151 --> 00:02:31.844
-And this is the one line that matters: builder dot remote, with that address.
+02:24.775 --> 02:29.179
+And here's the one line that matters: builder dot remote, with that address.
 
-27
-00:02:32.394 --> 00:02:37.074
-The session type has connect in its name, so this really is a Spark Connect session.
+02:29.650 --> 02:35.190
+Did it work? The session type has connect in its name. Yes, it's a real Spark Connect session.
 
-28
-00:02:37.624 --> 00:02:40.192
+02:35.838 --> 02:38.430
 The server runs Spark 4 point 3 point 0.
 
-29
-00:02:40.742 --> 00:02:45.377
-And its app name is Spark Connect server: the work happens there, not in the notebook.
+02:38.924 --> 02:43.572
+And its app name is Spark Connect server. The work happens there, not in the notebook.
 
-30
-00:02:45.927 --> 00:02:53.587
-In the lab, that server lives in its own container, and you can watch its Spark UI at localhost, port four zero five zero.
+02:44.172 --> 02:51.671
+In the lab, that server lives in its own container. Its Spark UI is at localhost, port four zero five zero.
 
-31
-00:02:54.887 --> 00:02:59.462
+02:52.971 --> 02:57.480
 Now, some ordinary DataFrame code: four orders, from three customers.
 
-32
-00:03:00.012 --> 00:03:03.887
-We group by customer, then count the orders, and add up the amounts.
+02:58.078 --> 03:01.490
+Group by customer. Count the orders. Add up the amounts.
 
-33
-00:03:04.437 --> 00:03:09.160
+03:02.000 --> 03:07.111
 Nothing is sent until show. Then the whole plan goes to the server, in one go.
 
-34
-00:03:09.710 --> 00:03:12.740
-Alice has two orders, thirty-seven fifty in total.
+03:07.663 --> 03:10.685
+Alice: two orders, thirty-seven fifty in total.
 
-35
-00:03:13.290 --> 00:03:15.055
-Bob has one order, for sixty.
+03:11.325 --> 03:13.095
+Bob: one order, for sixty.
 
-36
-00:03:15.605 --> 00:03:17.106
-And Carol has one, for eight.
+03:13.651 --> 03:15.242
+And Carol: one, for eight.
 
-37
-00:03:17.656 --> 00:03:23.748
-Notice that nothing in this code is special to Connect. It's the DataFrame API you already know!
+03:15.841 --> 03:21.483
+Notice anything special about this code? Nothing! It's the DataFrame API you already know.
 
-38
-00:03:25.948 --> 00:03:28.349
+03:23.683 --> 03:25.965
 Part one point two: the lightweight client.
 
-39
-00:03:28.899 --> 00:03:35.365
-The goal: see a tiny client, with no Spark engine and no Java, still get real answers from the server.
+03:26.586 --> 03:32.977
+The goal: watch a tiny client, with no Spark engine and no Java, still get real answers from the server.
 
-40
-00:03:36.665 --> 00:03:40.845
+03:34.277 --> 03:38.413
 This cell starts with percent percent client, a small helper in this lab.
 
-41
-00:03:41.395 --> 00:03:49.850
-It sends the cell to a separate Python environment, where only the PySpark client package is installed, and shows the output right here.
+03:39.064 --> 03:47.107
+It sends the cell to a separate Python environment, with only the PySpark client package installed, and shows the output right here.
 
-42
-00:03:50.400 --> 00:03:54.191
-How big is that package? Just ten point one megabytes, installed.
+03:47.647 --> 03:49.246
+So how big is that package?
 
-43
-00:03:54.741 --> 00:03:59.829
-And there's no Spark jars folder at all: no Spark engine inside, and no Java.
+03:50.096 --> 03:52.180
+Just ten point one megabytes, installed.
 
-44
-00:04:00.379 --> 00:04:05.468
-Now compare that with full PySpark, which part one point one used as its client.
+03:52.836 --> 03:57.743
+And there's no Spark jars folder at all. No Spark engine inside, and no Java.
 
-45
-00:04:06.018 --> 00:04:09.950
+03:58.367 --> 04:03.138
+Now compare that with full PySpark, the client we used in part one point one.
+
+04:03.646 --> 04:07.493
 Four hundred and ninety-nine megabytes! About fifty times bigger.
 
-46
-00:04:10.500 --> 00:04:14.559
-Full PySpark can act as a Connect client too, but it doesn't need to.
+04:08.043 --> 04:12.251
+Full PySpark can act as a Connect client too. It just doesn't need to.
 
-47
-00:04:15.859 --> 00:04:18.799
-So, can a client with no Spark engine run a query?
+04:13.551 --> 04:16.359
+Can a client with no Spark engine really run a query?
 
-48
-00:04:19.599 --> 00:04:23.261
-Yes! It connects to the same server, with builder dot remote.
+04:17.209 --> 04:20.667
+Sure! It connects to the same server, with builder dot remote.
 
-49
-00:04:23.811 --> 00:04:26.916
+04:21.170 --> 04:24.332
 Then it asks for the numbers one to five, and their squares.
 
-50
-00:04:27.466 --> 00:04:32.544
-And back come one, four, nine, sixteen and twenty-five, all computed on the server.
+04:24.832 --> 04:29.422
+Back come one, four, nine, sixteen and twenty-five, all computed on the server.
 
-51
-00:04:33.094 --> 00:04:39.360
-That's why the thin client is perfect for laptops, IDEs, web services and small containers.
+04:30.050 --> 04:35.680
+That makes the thin client perfect for laptops, IDEs, web services and small containers.
 
-52
-00:04:41.560 --> 00:04:44.903
+04:37.880 --> 04:41.086
 Part one point three: machine learning over Spark Connect.
 
-53
-00:04:45.453 --> 00:04:51.492
-The goal: train a model through Connect, where the training runs on the server, and the model stays cached there.
+04:41.698 --> 04:47.716
+The goal: train a model through Connect. The training runs on the server, and the model stays cached there.
 
-54
-00:04:52.792 --> 00:04:59.654
-The regular PySpark M L library works through Connect, and it's generally available since Spark 4 point 1.
+04:49.016 --> 04:55.805
+The regular PySpark M L library works through Connect. It's generally available since Spark 4 point 1.
 
-55
-00:05:00.204 --> 00:05:04.628
-Here's a tiny training set: six points, each with two features, and a label.
+04:56.300 --> 05:00.612
+Here's a tiny training set: six points, each with two features and a label.
 
-56
-00:05:05.178 --> 00:05:10.030
+05:01.288 --> 05:06.091
 The vector assembler packs x one and x two into a single features column.
 
-57
-00:05:10.580 --> 00:05:14.921
-Then a logistic regression is trained, on the server, not in the notebook.
+05:06.756 --> 05:10.992
+Then a logistic regression gets trained. On the server, not in the notebook!
 
-58
-00:05:15.471 --> 00:05:18.692
-The trained model stays cached on the server, for this session.
+05:11.692 --> 05:14.377
+The trained model stays cached there, for this session.
 
-59
-00:05:19.242 --> 00:05:21.810
+05:15.030 --> 05:17.641
 Now, what does the model say about two new points?
 
-60
-00:05:22.610 --> 00:05:24.005
-One, one, gets a zero.
+05:18.491 --> 05:19.948
+One, one? A zero.
 
-61
-00:05:24.555 --> 00:05:29.131
-And three, four point five, gets a one, just as the training data suggests.
+05:20.590 --> 05:24.686
+Three, four point five? A one. Just as the training data suggests.
 
-62
-00:05:31.331 --> 00:05:34.235
+05:26.886 --> 05:29.689
 Part one point four: same code, one switch.
 
-63
-00:05:34.785 --> 00:05:41.346
+05:30.200 --> 05:36.810
 The goal: run an unchanged script both ways, classic and Spark Connect, by changing just one setting.
 
-64
-00:05:42.646 --> 00:05:47.718
+05:38.110 --> 05:43.183
 Here's an ordinary PySpark script. It starts a local session, the classic way.
 
-65
-00:05:48.268 --> 00:05:51.723
-It prints which mode it ran in, classic, or Spark Connect.
+05:43.823 --> 05:47.198
+It prints which mode it ran in: classic, or Spark Connect.
 
-66
-00:05:52.273 --> 00:05:54.657
+05:47.872 --> 05:50.259
 And it adds up the numbers from one to a hundred.
 
-67
-00:05:55.207 --> 00:06:00.232
-We run it twice, changing only one environment variable: Spark API mode.
+05:50.810 --> 05:56.685
+We run it twice. Only one environment variable changes: Spark API mode.
 
-68
-00:06:00.782 --> 00:06:06.912
+05:57.139 --> 06:03.365
 With connect, PySpark quietly starts a local Connect server, and runs the very same script through it.
 
-69
-00:06:07.462 --> 00:06:10.507
-In classic mode, it prints five thousand and fifty.
+06:04.028 --> 06:06.351
+Classic mode prints five thousand and fifty.
 
-70
-00:06:11.057 --> 00:06:16.211
-And through Spark Connect, the very same script prints the very same five thousand and fifty!
+06:06.974 --> 06:10.423
+And through Spark Connect? The very same five thousand and fifty!
 
-71
-00:06:16.761 --> 00:06:22.040
-That's a quick way to check that a job is ready for Connect, before you move it to a shared cluster.
+06:11.123 --> 06:15.994
+A quick way to check that a job is ready for Connect, before you move it to a shared cluster.
 
-72
-00:06:22.590 --> 00:06:32.101
-One catch in 4 point 3: passing this setting to spark submit doesn't work for Python scripts yet, so use the environment variable, or the builder.
+06:16.479 --> 06:23.296
+One catch in 4 point 3: passing this setting to spark submit doesn't work for Python scripts yet.
 
-73
-00:06:33.401 --> 00:06:37.293
+06:23.840 --> 06:26.522
+So use the environment variable, or the builder.
+
+06:27.822 --> 06:31.655
 Before we look back at Spark 3, let's clear up four common mix-ups.
 
-74
-00:06:37.843 --> 00:06:45.616
-Spark Connect isn't a different API. It's the same DataFrames and SQL; only the session is created differently.
+06:32.140 --> 06:39.725
+Is Spark Connect a different API? No. Same DataFrames, same SQL. Only the session is created differently.
 
-75
-00:06:46.166 --> 00:06:50.605
-The thin client can't run anything on its own: every query needs a server.
+06:40.221 --> 06:45.118
+The thin client can't run anything on its own. Every query needs a server.
 
-76
-00:06:51.155 --> 00:07:00.511
-Is it slower, because of the network? Hardly. The plan is small, the results come back as compact Arrow data, and the server's work dominates.
+06:45.627 --> 06:47.524
+Is it slower, because of the network?
 
-77
-00:07:01.061 --> 00:07:11.206
+06:48.374 --> 06:55.063
+Hardly. The plan is small, the results come back as compact Arrow data, and the server's work dominates.
+
+06:55.593 --> 07:06.118
 And most jobs don't need a rewrite. Only code that uses RDDs or the spark context has to change, because there's no JVM on the client.
 
-78
-00:07:13.406 --> 00:07:15.621
+07:08.318 --> 07:10.440
 Part two: how it was done in Spark 3.
 
-79
-00:07:16.171 --> 00:07:22.559
+07:10.919 --> 07:17.308
 The goal: see the classic driver on Spark 3 point 5, and why its early Spark Connect wasn't enough.
 
-80
-00:07:23.859 --> 00:07:29.666
+07:18.608 --> 07:24.467
 This cell starts with percent percent spark 3, so it runs on a real Spark 3 point 5 kernel.
 
-81
-00:07:30.216 --> 00:07:33.837
-The session type is the classic one, with no connect in its name.
+07:25.002 --> 07:28.584
+The session type is the classic one. No connect in its name.
 
-82
-00:07:34.387 --> 00:07:40.926
+07:29.133 --> 07:35.799
 Python talks to a JVM through Py4J, a bridge to a Java process running right next to it.
 
-83
-00:07:41.476 --> 00:07:46.662
-And the package is three hundred and fifty megabytes, because it carries all the Spark jars.
+07:36.368 --> 07:41.420
+And the package? Three hundred and fifty megabytes, because it carries all the Spark jars.
 
-84
-00:07:47.212 --> 00:07:52.741
+07:41.866 --> 07:47.191
 The same orders query gives exactly the same totals. Only where the work runs is different.
 
-85
-00:07:54.041 --> 00:08:00.188
-Spark Connect did exist in Spark 3 point 4 and 3 point 5, but only as an early version.
+07:48.491 --> 07:55.377
+Spark Connect did exist in Spark 3 point 4 and 3 point 5. But only as an early version.
 
-86
-00:08:00.738 --> 00:08:05.802
-There was no thin client: you installed full PySpark, plus the connect extras.
+07:55.871 --> 08:01.092
+There was no thin client. You installed full PySpark, plus the connect extras.
 
-87
-00:08:06.352 --> 00:08:10.324
+08:01.565 --> 08:05.538
 The server needed an extra jar, downloaded from Maven when it started.
 
-88
-00:08:10.874 --> 00:08:14.942
+08:06.100 --> 08:10.245
 And many APIs didn't work over it, including most of machine learning.
 
-89
-00:08:15.492 --> 00:08:23.187
-That's why the lab doesn't run a Spark 3 Connect server: it would download extra jars, and mixing versions isn't supported.
+08:10.778 --> 08:18.275
+That's why the lab skips a Spark 3 Connect server: it would download extra jars, and mixing versions isn't supported.
 
-90
-00:08:24.487 --> 00:08:25.413
+08:19.575 --> 08:20.455
 So, let's sum up!
 
-91
-00:08:25.963 --> 00:08:30.690
+08:21.155 --> 08:25.830
 With Spark Connect, your program is a small client, and Spark runs on a server.
 
-92
-00:08:31.240 --> 00:08:33.983
+08:26.513 --> 08:29.277
 One line connects you: builder dot remote.
 
-93
-00:08:34.533 --> 00:08:41.618
-The PySpark client is just ten megabytes, with no Java, against four hundred and ninety-nine for full PySpark.
+08:29.773 --> 08:36.063
+The PySpark client is just ten megabytes, with no Java. Full PySpark? Four hundred and ninety-nine.
 
-94
-00:08:42.168 --> 00:08:48.570
+08:36.503 --> 08:42.792
 Machine learning works over Connect, and the Spark API mode setting runs an unchanged script either way.
 
-95
-00:08:49.120 --> 00:08:53.191
+08:43.406 --> 08:47.764
 Just keep RDDs and the spark context out of your Connect code.
 
-96
-00:08:54.491 --> 00:09:00.422
+08:49.064 --> 08:54.928
 Want to try it yourself? Open the Spark Connect notebook in the Spark 4 lab, and run every cell.
 
-97
-00:09:00.972 --> 00:09:08.915
+08:55.449 --> 09:03.243
 For the details, the Spark docs have a Spark Connect overview, and Databricks has a blog post introducing Spark 4 point 0.
 
-98
-00:09:09.465 --> 00:09:20.105
-Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+09:03.914 --> 09:06.671
+Got a question, or something to discuss with colleagues?
 
-99
-00:09:20.655 --> 00:09:22.793
+09:07.521 --> 09:15.513
+Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild community channel on Slack.
+
+09:16.004 --> 09:18.080
 Thanks for watching, and happy connecting!

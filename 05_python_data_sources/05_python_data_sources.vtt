@@ -1,409 +1,310 @@
 WEBVTT
 
-1
-00:00:00.900 --> 00:00:03.346
+00:00.900 --> 00:03.208
 Hi everyone, and welcome to lecture five!
 
-2
-00:00:03.896 --> 00:00:06.113
+00:03.908 --> 00:06.093
 Today: the Python data source API.
 
-3
-00:00:06.663 --> 00:00:08.112
-So, what does it let you do?
+00:06.592 --> 00:07.656
+What does it let you do?
 
-4
-00:00:08.912 --> 00:00:12.255
-You can now write your own Spark connector, in plain Python.
+00:08.506 --> 00:11.396
+Write your own Spark connector. In plain Python!
 
-5
-00:00:12.805 --> 00:00:20.322
-You call spark dot read dot format, with your own source's name, and Spark runs your reader in parallel, on its executors.
+00:12.096 --> 00:19.442
+Call spark dot read dot format with your own source's name, and Spark runs your reader in parallel, on its executors.
 
-6
-00:00:20.872 --> 00:00:23.928
-And the same API covers writing, and streaming, too.
+00:20.078 --> 00:21.992
+Writing and streaming? Covered too.
 
-7
-00:00:25.228 --> 00:00:30.289
-The idea is simple: you subclass data source, and implement a few small methods.
+00:23.292 --> 00:28.026
+The idea is simple. Subclass data source, and fill in a few small methods.
 
-8
-00:00:30.839 --> 00:00:32.663
+00:28.495 --> 00:30.318
 Schema says what the rows look like.
 
-9
-00:00:33.213 --> 00:00:37.632
-Partitions says how to split the work, and read says how to read one partition.
+00:30.969 --> 00:35.278
+Partitions says how to split the work. Read says how to read one partition.
 
-10
-00:00:38.182 --> 00:00:42.987
-Spark takes care of the rest, and runs the readers in parallel, on its executors.
+00:35.939 --> 00:40.253
+Spark does the rest, and runs the readers in parallel, on its executors.
 
-11
-00:00:44.287 --> 00:00:45.617
-So, why does this matter?
+00:41.553 --> 00:42.681
+Why does this matter?
 
-12
-00:00:46.417 --> 00:00:54.417
-Before Spark 4, a real connector, with partitions, SQL access, and streaming, had to be written in Scala or Java.
+00:43.531 --> 00:50.813
+Before Spark 4, a real connector, with partitions, SQL access and streaming, meant Scala or Java.
 
-13
-00:00:54.967 --> 00:01:00.098
-Python users either pulled all the data through the driver, or used RDD tricks.
+00:51.389 --> 00:56.555
+Python users either pulled all the data through the driver, or played tricks with RDDs.
 
-14
-00:01:00.648 --> 00:01:10.514
-Now, a REST API, a SaaS tool, a custom file format, or a message queue, fits in a few dozen lines of Python, and works in SQL, too.
+00:57.220 --> 01:06.480
+Now a REST API, a SaaS tool, a custom file format, or a message queue fits in a few dozen lines of Python. And it works in SQL, too!
 
-15
-00:01:11.814 --> 00:01:17.360
+01:07.780 --> 01:13.380
 The API arrived in Spark 4 point 0, for batch and streaming, reading and writing.
 
-16
-00:01:17.910 --> 00:01:23.869
-4 point 1 added filter pushdown: your reader gets the where conditions, and can skip data.
+01:14.051 --> 01:19.633
+4 point 1 added filter pushdown. Your reader gets the where conditions, and can skip data.
 
-17
-00:01:24.419 --> 00:01:28.496
+01:20.275 --> 01:24.302
 And 4 point 2 added more control for Python streaming sources.
 
-18
-00:01:30.696 --> 00:01:33.865
+01:26.502 --> 01:29.609
 Part one point one: a batch reader with partitions.
 
-19
-00:01:34.415 --> 00:01:40.003
+01:30.123 --> 01:35.711
 The goal: build a small source with one partition per city, and read it like any other format.
 
-20
-00:01:41.303 --> 00:01:47.468
-Our example is a toy source, that generates daily temperature readings, with one partition per city.
+01:37.011 --> 01:43.194
+Our example is a toy source. It generates daily temperature readings, with one partition per city.
 
-21
-00:01:48.018 --> 00:01:51.330
+01:43.813 --> 01:47.073
 In real life, it would call an API, or open a file.
 
-22
-00:01:51.880 --> 00:01:54.530
+01:47.551 --> 01:50.228
 The source is a class that extends data source.
 
-23
-00:01:55.080 --> 00:01:57.753
+01:50.769 --> 01:53.442
 Its name, weather, is what you'll pass to format.
 
-24
-00:01:58.303 --> 00:02:02.192
+01:53.974 --> 01:57.866
 Schema describes the rows: a city, a day, and a temperature.
 
-25
-00:02:02.742 --> 00:02:08.039
-And reader returns the object that does the actual reading, with the options the user gave.
+01:58.378 --> 02:03.030
+And reader returns the object that does the actual reading, with the user's options.
 
-26
-00:02:09.339 --> 00:02:16.126
-The reader takes two options: the cities, Tbilisi, Batumi, and Kutaisi by default, and the number of days.
+02:04.330 --> 02:11.330
+The reader takes two options. The cities, Tbilisi, Batumi and Kutaisi by default, and the number of days.
 
-27
-00:02:16.676 --> 00:02:21.946
+02:11.771 --> 02:16.861
 Partitions splits the work: one partition per city, so Spark reads them in parallel.
 
-28
-00:02:22.496 --> 00:02:25.067
+02:17.534 --> 02:20.105
 And read produces the rows of one partition.
 
-29
-00:02:25.617 --> 00:02:30.906
-Imports go inside read, because this code runs on the executors, not on the driver.
+02:20.643 --> 02:26.658
+Notice the imports inside read. This code runs on the executors, not on the driver.
 
-30
-00:02:31.456 --> 00:02:36.116
-The random numbers are seeded with the city name, so they're the same on every run.
+02:27.191 --> 02:32.277
+The random numbers are seeded with the city name, so every run gives the same values.
 
-31
-00:02:36.666 --> 00:02:40.461
+02:32.872 --> 02:36.616
 For each day, it yields a row: the city, the day, and a temperature.
 
-32
-00:02:41.761 --> 00:02:45.646
+02:37.916 --> 02:41.800
 Register the source once, with spark dot data source dot register.
 
-33
-00:02:46.196 --> 00:02:49.633
+02:42.352 --> 02:45.839
 Then read it like any other format: weather, with four days.
 
-34
-00:02:50.183 --> 00:02:53.589
-We add the partition number to each row, to see who read what.
+02:46.371 --> 02:49.552
+We add the partition number to each row. Who read what?
 
-35
-00:02:54.139 --> 00:03:00.320
+02:50.402 --> 02:56.660
 Tbilisi came from partition zero, Batumi from partition one, and Kutaisi from partition two.
 
-36
-00:03:00.870 --> 00:03:05.722
-Three cities, three partitions, read in parallel, exactly as the reader asked.
+02:57.213 --> 03:01.914
+Three cities, three partitions, read in parallel. Exactly as the reader asked.
 
-37
-00:03:07.022 --> 00:03:10.057
+03:03.214 --> 03:06.182
 Once registered, the source works from SQL, too.
 
-38
-00:03:10.607 --> 00:03:16.529
+03:06.758 --> 03:12.844
 This creates a temporary view using weather, with two cities, Tbilisi and Telavi, for two days.
 
-39
-00:03:17.079 --> 00:03:20.360
-And an ordinary query averages the temperature per city.
+03:13.355 --> 03:16.459
+An ordinary query averages the temperature per city.
 
-40
-00:03:20.910 --> 00:03:25.253
-Tbilisi averages twelve point six degrees, and Telavi twenty point two.
+03:17.116 --> 03:22.088
+Tbilisi averages twelve point six degrees. Telavi, a warm twenty point two.
 
-41
-00:03:27.453 --> 00:03:31.606
+03:24.288 --> 03:28.277
 Part one point two, new in Spark 4 point 1: filter pushdown.
 
-42
-00:03:32.156 --> 00:03:36.966
+03:28.833 --> 03:33.621
 The goal: let the reader receive the where conditions, and skip the data it doesn't need.
 
-43
-00:03:38.266 --> 00:03:43.642
-If your reader has a push filters method, Spark passes it the query's simple where conditions.
+03:34.921 --> 03:40.392
+Give your reader a push filters method, and Spark passes it the query's simple where conditions.
 
-44
-00:03:44.192 --> 00:03:47.399
+03:40.859 --> 03:44.183
 This reader looks for one kind: city equals some value.
 
-45
-00:03:47.949 --> 00:03:51.550
-It handles that one itself, by keeping only the matching city.
+03:44.634 --> 03:48.184
+That one, it handles itself, by keeping only the matching city.
 
-46
-00:03:52.100 --> 00:03:55.911
-Anything else, it yields back, and Spark applies it after reading.
+03:48.833 --> 03:52.562
+Anything else, it yields back. Spark applies it after reading.
 
-47
-00:03:56.461 --> 00:03:59.542
+03:53.120 --> 03:56.098
 Python filter pushdown is switched on with this setting.
 
-48
-00:04:00.092 --> 00:04:04.893
+03:56.745 --> 04:01.545
 And smart weather is the same weather source, with a new name and this smarter reader.
 
-49
-00:04:06.193 --> 00:04:11.596
+04:02.845 --> 04:08.346
 We read everything, then filter: the city is Batumi, and the temperature is above zero.
 
-50
-00:04:12.146 --> 00:04:15.752
-Without a filter, Spark reads three partitions, one per city.
+04:08.800 --> 04:12.608
+Without a filter, Spark reads three partitions. One per city.
 
-51
-00:04:16.302 --> 00:04:21.065
-With the Batumi filter, just one. The reader skipped the other cities entirely!
+04:13.219 --> 04:17.758
+With the Batumi filter? Just one. The reader skipped the other cities entirely!
 
-52
-00:04:21.615 --> 00:04:28.767
-The temperature condition, which the reader didn't handle, was applied by Spark: only days two and three are above zero.
+04:18.458 --> 04:25.844
+And the temperature condition, the one the reader didn't handle, was applied by Spark. Only days two and three are above zero.
 
-53
-00:04:30.967 --> 00:04:32.865
+04:28.044 --> 04:29.838
 Part one point three: a writer.
 
-54
-00:04:33.415 --> 00:04:37.626
+04:30.486 --> 04:34.776
 The goal: write a DataFrame through your own sink, with one commit at the end.
 
-55
-00:04:38.926 --> 00:04:44.762
+04:36.076 --> 04:41.863
 Writing works the same way. Our sink is called json lines sink, and its writer has two methods.
 
-56
-00:04:45.312 --> 00:04:49.392
+04:42.545 --> 04:46.775
 Write runs on the executors, and gets the rows of one partition.
 
-57
-00:04:49.942 --> 00:04:54.674
-Here, it writes them to one file per partition, one JSON object per line.
+04:47.231 --> 04:52.016
+Here, it writes them to one file per partition. One JSON object per line.
 
-58
-00:04:55.224 --> 00:04:59.577
-And it returns a commit message: the file's path, and how many rows it wrote.
+04:52.659 --> 04:57.333
+Then it returns a commit message: the file's path, and how many rows it wrote.
 
-59
-00:05:00.127 --> 00:05:06.777
+04:57.793 --> 05:05.006
 Spark collects those messages, and calls commit once, on the driver, at the end. Or abort, if something failed.
 
-60
-00:05:07.327 --> 00:05:11.603
-Our commit writes a success marker, that lists every file, with its row count.
+05:05.550 --> 05:09.857
+Our commit writes a success marker that lists every file, with its row count.
 
-61
-00:05:12.903 --> 00:05:15.934
-We write the weather DataFrame from before, through our sink.
+05:11.157 --> 05:14.277
+Let's write the weather DataFrame from before, through our sink.
 
-62
-00:05:16.484 --> 00:05:20.518
-We get three part files, one per partition, plus the success marker.
+05:14.960 --> 05:18.501
+Three part files, one per partition, plus the success marker.
 
-63
-00:05:21.068 --> 00:05:23.209
+05:19.103 --> 05:21.269
 The marker says each file got four rows.
 
-64
-00:05:23.759 --> 00:05:27.405
+05:21.722 --> 05:25.368
 And part zero holds Tbilisi's four days, as JSON lines.
 
-65
-00:05:29.605 --> 00:05:31.951
+05:27.568 --> 05:29.909
 Part one point four: a streaming reader.
 
-66
-00:05:32.501 --> 00:05:38.769
+05:30.354 --> 05:36.622
 The goal: track offsets, so Spark reads new data in micro batches, and resumes after a restart.
 
-67
-00:05:40.069 --> 00:05:43.939
-For streaming, the reader also tracks offsets: how far it has read.
+05:37.922 --> 05:41.816
+For streaming, the reader also tracks offsets. How far has it read?
 
-68
-00:05:44.489 --> 00:05:54.063
-Spark asks for the latest offset, reads the range in between, and stores the progress in the checkpoint, so a restarted query carries on where it stopped.
+05:42.666 --> 05:52.474
+Spark asks for the latest offset, reads the range in between, and keeps the progress in the checkpoint. A restarted query carries on right where it stopped.
 
-69
-00:05:54.613 --> 00:06:00.324
+05:52.955 --> 05:58.774
 Simple data source stream reader is the simplest version, for small sources without partitions.
 
-70
-00:06:00.874 --> 00:06:02.628
+05:59.252 --> 06:01.047
 Our ticker starts at offset zero.
 
-71
-00:06:03.178 --> 00:06:08.824
+06:01.489 --> 06:07.135
 Each read returns up to three new ticks, and the next offset. After tick eight, there's nothing new.
 
-72
-00:06:09.374 --> 00:06:16.134
+06:07.701 --> 06:14.430
 And read between offsets gives back a range that was already planned, for example when Spark has to read it again.
 
-73
-00:06:17.434 --> 00:06:21.993
-We read the ticker as a stream, and write it to an in-memory table called ticks.
+06:15.730 --> 06:20.033
+We read the ticker as a stream, into an in-memory table called ticks.
 
-74
-00:06:22.543 --> 00:06:24.930
-The checkpoint is where Spark stores the offsets.
+06:20.504 --> 06:22.914
+The checkpoint is where Spark keeps the offsets.
 
-75
-00:06:25.480 --> 00:06:29.727
-We trigger every second, wait until the source has nothing new, and stop.
+06:23.356 --> 06:27.441
+Trigger every second, wait until the source has nothing new, then stop.
 
-76
-00:06:30.277 --> 00:06:32.610
-Three micro batches, with three rows each.
+06:28.037 --> 06:30.161
+Three micro batches, three rows each.
 
-77
-00:06:33.160 --> 00:06:36.282
+06:30.826 --> 06:33.997
 And the table holds all nine ticks, from zero to eight.
 
-78
-00:06:38.482 --> 00:06:40.698
+06:36.197 --> 06:38.320
 Part two: how it was done in Spark 3.
 
-79
-00:06:41.248 --> 00:06:44.796
+06:38.799 --> 06:42.313
 The goal: see the RDD workaround, and what it couldn't give you.
 
-80
-00:06:46.096 --> 00:06:49.392
+06:43.613 --> 06:46.907
 This cell runs on Spark 3 point 5, in local mode.
 
-81
-00:06:49.942 --> 00:06:55.459
-And the module simply doesn't exist: there's no pie spark dot S Q L dot data source.
+06:47.478 --> 06:53.586
+And the module simply doesn't exist. There's no pie spark dot S Q L dot data source.
 
-82
-00:06:56.009 --> 00:06:58.257
-So, what did Python users do instead?
+06:54.057 --> 06:56.122
+So what did Python users do instead?
 
-83
-00:06:59.057 --> 00:07:04.986
-The common workaround was the RDD API. You'd write a plain function that reads one city.
+06:57.422 --> 07:03.338
+The usual workaround was the RDD API. You'd write a plain function that reads one city.
 
-84
-00:07:05.536 --> 00:07:11.296
-Then parallelize the list of cities, one partition each, and flat map the function over them.
+07:03.843 --> 07:09.378
+Parallelize the list of cities, one partition each, and flat map the function over them.
 
-85
-00:07:11.846 --> 00:07:14.759
-And turn the result into a DataFrame, with a schema.
+07:09.888 --> 07:12.886
+Then turn the result into a DataFrame, with a schema.
 
-86
-00:07:15.309 --> 00:07:20.279
+07:13.473 --> 07:18.363
 It runs in parallel, and gives the same twelve rows, in the same three partitions.
 
-87
-00:07:20.829 --> 00:07:25.199
-But filtering happens only after everything was read. There's no pushdown.
+07:18.857 --> 07:23.256
+But filtering happens only after everything was read. No pushdown.
 
-88
-00:07:26.499 --> 00:07:30.636
-Batumi's four rows come out, but only after all three cities were read.
+07:24.556 --> 07:28.819
+Batumi's four rows come out. But only after all three cities were read.
 
-89
-00:07:31.186 --> 00:07:32.685
-And that's not all you were missing.
+07:29.430 --> 07:30.648
+What else were you missing?
 
-90
-00:07:33.235 --> 00:07:38.073
-No format name, no SQL access, no filter pushdown, and no streaming.
+07:31.498 --> 07:37.103
+No format name. No SQL access. No filter pushdown, and no streaming.
 
-91
-00:07:38.623 --> 00:07:42.361
+07:37.624 --> 07:41.363
 The RDD API isn't available on Spark Connect, either.
 
-92
-00:07:42.911 --> 00:07:48.077
+07:42.044 --> 07:47.236
 The proper alternative was a connector in Scala or Java, against Data Source V2.
 
-93
-00:07:49.377 --> 00:07:50.298
+07:48.536 --> 07:49.416
 So, let's sum up!
 
-94
-00:07:50.848 --> 00:07:56.759
-You subclass data source, and give it a name, a schema, and a reader, a writer, or a stream reader.
+07:50.116 --> 07:55.672
+Subclass data source, and give it a name, a schema, and a reader, a writer, or a stream reader.
 
-95
-00:07:57.309 --> 00:08:01.558
+07:56.211 --> 08:00.435
 Partitions splits the work, and read runs on the executors, in parallel.
 
-96
-00:08:02.108 --> 00:08:09.488
-It works with spark read format, and from SQL. And since 4 point 1, the reader can skip data with push filters.
+08:01.039 --> 08:08.043
+It works with spark read format, and from SQL. And since 4 point 1, push filters lets the reader skip data.
 
-97
-00:08:10.038 --> 00:08:15.144
-Writers commit once on the driver, and streaming readers track their offsets in the checkpoint.
+08:08.600 --> 08:13.611
+Writers commit once on the driver. Streaming readers keep their offsets in the checkpoint.
 
-98
-00:08:15.694 --> 00:08:20.241
-In Spark 3, you had RDD tricks, or a connector in Scala or Java.
+08:14.170 --> 08:18.498
+In Spark 3? RDD tricks, or a connector in Scala or Java.
 
-99
-00:08:21.541 --> 00:08:28.127
+08:19.798 --> 08:26.189
 Want to try it yourself? Open the Python data sources notebook in the Spark 4 lab, and run every cell.
 
-100
-00:08:28.677 --> 00:08:35.343
+08:26.742 --> 08:33.296
 For the details, the Spark docs have a tutorial, and the original proposal is on the Apache JIRA.
 
-101
-00:08:35.893 --> 00:08:46.534
-Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+08:33.950 --> 08:36.708
+Got a question, or something to discuss with colleagues?
 
-102
-00:08:47.084 --> 00:08:49.002
+08:37.558 --> 08:45.549
+Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild community channel on Slack.
+
+08:46.040 --> 08:47.916
 Thanks for watching, and happy building!

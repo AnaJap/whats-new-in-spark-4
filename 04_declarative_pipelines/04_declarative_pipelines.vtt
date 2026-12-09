@@ -1,373 +1,283 @@
 WEBVTT
 
-1
-00:00:00.900 --> 00:00:03.281
+00:00.900 --> 00:03.222
 Hi everyone, and welcome to lecture four!
 
-2
-00:00:03.831 --> 00:00:07.657
-Today: Spark Declarative Pipelines, or SDP for short.
+00:03.922 --> 00:07.475
+Today: Spark Declarative Pipelines. SDP, for short.
 
-3
-00:00:08.207 --> 00:00:10.071
-So, what does declarative mean here?
+00:08.117 --> 00:09.807
+So what does declarative mean here?
 
-4
-00:00:10.871 --> 00:00:16.562
-You declare the tables you want, and the query that defines each one, in Python or SQL.
+00:10.657 --> 00:16.015
+You declare the tables you want, and the query behind each one, in Python or SQL.
 
-5
-00:00:17.112 --> 00:00:22.421
+00:16.661 --> 00:21.882
 Spark works out the rest: the order of the steps, what can run in parallel, and the checkpoints.
 
-6
-00:00:22.971 --> 00:00:26.974
-And you run the whole pipeline with a single command: spark pipelines.
+00:22.391 --> 00:25.818
+And one command runs the whole pipeline: spark pipelines.
 
-7
-00:00:28.274 --> 00:00:30.891
+00:27.118 --> 00:29.713
 A pipeline is built from three kinds of datasets.
 
-8
-00:00:31.441 --> 00:00:37.531
-A streaming table grows step by step: each run reads only the data that's new since the last run.
+00:30.225 --> 00:35.608
+A streaming table grows step by step. Each run reads only what's new since the last one.
 
-9
-00:00:38.081 --> 00:00:43.450
-A materialized view stores the result of a batch query, and it's refreshed on every run.
+00:36.191 --> 00:41.165
+A materialized view stores the result of a batch query, refreshed on every run.
 
-10
-00:00:44.000 --> 00:00:48.648
-And a temporary view is a helper step, that only the pipeline itself can see.
+00:41.788 --> 00:46.421
+And a temporary view is a helper step that only the pipeline itself can see.
 
-11
-00:00:49.948 --> 00:00:51.279
-So, why does this matter?
+00:47.721 --> 00:48.848
+Why does this matter?
 
-12
-00:00:52.079 --> 00:00:58.999
-In a hand-written job, you are the orchestrator. You run step one, then step two, and manage the checkpoint folders.
+00:49.698 --> 00:57.412
+In a hand-written job, you are the orchestrator. Step one, then step two, and the checkpoint folders are yours to manage.
 
-13
-00:00:59.549 --> 00:01:04.171
+00:58.090 --> 01:02.612
 With SDP, the order comes from the code itself: which table reads which.
 
-14
-00:01:04.721 --> 00:01:10.138
-And a dry run catches typos, missing tables, and cycles, before anything is written.
+01:03.290 --> 01:08.869
+A dry run catches typos, missing tables and cycles, before anything is written.
 
-15
-00:01:10.688 --> 00:01:18.008
-If you know Databricks, this is the open source version of Lakeflow Declarative Pipelines, formerly known as DLT.
+01:09.319 --> 01:16.355
+Know Databricks? This is the open source version of Lakeflow Declarative Pipelines, formerly known as DLT.
 
-16
-00:01:19.308 --> 00:01:22.474
+01:17.655 --> 01:20.768
 Declarative pipelines arrived in Spark 4 point 1.
 
-17
-00:01:23.024 --> 00:01:31.620
-4 point 2 added auto CDC for upserts, known as SCD type 1, and it hands your code a spark session automatically.
+01:21.388 --> 01:30.278
+4 point 2 added auto CDC for upserts, known as SCD type 1. It also hands your code a spark session automatically.
 
-18
-00:01:32.170 --> 00:01:37.576
-And 4 point 3 added SCD type 2, which keeps the full history of every change.
+01:30.744 --> 01:35.841
+And 4 point 3 added SCD type 2, which keeps the full history of every change!
 
-19
-00:01:38.126 --> 00:01:45.544
-Auto CDC needs a table format with row level updates, like Iceberg, so today we'll focus on the basics.
+01:36.541 --> 01:44.117
+Auto CDC needs a table format with row level updates, like Iceberg. So today, we focus on the basics.
 
-20
-00:01:46.844 --> 00:01:50.254
-Let's build one. A pipeline is a small project folder.
+01:45.417 --> 01:48.983
+Let's build one! A pipeline is just a small project folder.
 
-21
-00:01:50.804 --> 00:01:54.717
+01:49.425 --> 01:53.386
 The spec file, spark pipeline dot yaml, describes the pipeline.
 
-22
-00:01:55.267 --> 00:02:03.594
+01:53.833 --> 02:02.283
 Orders dot pie, in the transformations folder, defines raw orders, a streaming table, and customer totals, a materialized view.
 
-23
-00:02:04.144 --> 00:02:08.866
+02:02.776 --> 02:07.499
 Reports dot SQL defines big spenders, which reads customer totals.
 
-24
-00:02:09.416 --> 00:02:14.947
-New order files land in the landing folder, and conf holds the Spark settings for the runs.
+02:07.981 --> 02:13.659
+New order files land in the landing folder. And conf holds the Spark settings for the runs.
 
-25
-00:02:16.247 --> 00:02:18.519
-The spec is short. It names the pipeline.
+02:14.959 --> 02:17.605
+The spec is short. First, the pipeline's name.
 
-26
-00:02:19.069 --> 00:02:21.269
+02:18.198 --> 02:20.398
 Storage is where the streaming checkpoints go.
 
-27
-00:02:21.819 --> 00:02:26.088
-And libraries says where the code is: every file under transformations.
+02:20.952 --> 02:25.446
+And libraries says where the code lives: every file under transformations.
 
-28
-00:02:26.638 --> 00:02:31.788
-Then, the first day of orders lands: three orders, two from Alice, and one from Bob.
+02:25.943 --> 02:30.592
+Then the first day of orders lands. Three orders: two from Alice, one from Bob.
 
-29
-00:02:32.338 --> 00:02:39.541
-One more thing: a pipeline needs a catalog that lasts between runs, so the next run knows which tables it created.
+02:31.143 --> 02:38.808
+One more thing. A pipeline needs a catalog that lasts between runs, so the next run knows which tables it created.
 
-30
-00:02:40.091 --> 00:02:48.079
+02:39.400 --> 02:47.338
 In production, that's a Hive metastore, Unity Catalog, or an Iceberg catalog. Here, a tiny local one does the job.
 
-31
-00:02:49.379 --> 00:02:53.559
+02:48.638 --> 02:52.646
 Here's the Python file. It imports the pipelines module, as d p.
 
-32
-00:02:54.109 --> 00:02:59.929
+02:53.180 --> 02:58.951
 The d p dot table decorator turns this function into a streaming table, called raw orders.
 
-33
-00:03:00.479 --> 00:03:05.390
+02:59.563 --> 03:04.422
 It reads JSON files from the landing folder, as a stream, with a fixed schema.
 
-34
-00:03:05.940 --> 00:03:12.435
-Notice that spark isn't defined anywhere in this file. Since 4 point 2, the pipeline injects it for you.
+03:04.943 --> 03:10.203
+Wait, where is spark defined? Nowhere! Since 4 point 2, the pipeline injects it for you.
 
-35
-00:03:12.985 --> 00:03:20.483
-The second function is a materialized view: customer totals. It counts the orders, and sums the amounts, per customer.
+03:10.841 --> 03:17.814
+The second function is a materialized view: customer totals. Orders counted, amounts summed, per customer.
 
-36
-00:03:21.033 --> 00:03:25.770
-And nothing here runs anything. We only describe what each table should contain.
+03:18.435 --> 03:23.751
+And notice: nothing here runs anything. We only describe what each table should contain.
 
-37
-00:03:27.070 --> 00:03:29.703
-And a SQL file builds on the Python one.
+03:25.051 --> 03:27.526
+A SQL file builds on the Python one.
 
-38
-00:03:30.253 --> 00:03:35.491
-Big spenders is a materialized view of the customers with a total of fifty or more.
+03:28.072 --> 03:33.092
+Big spenders is a materialized view: the customers with a total of fifty or more.
 
-39
-00:03:36.041 --> 00:03:39.457
-Notice that we never say: run customer totals first.
+03:33.766 --> 03:36.680
+Did we say, run customer totals first? Nope.
 
-40
-00:03:40.007 --> 00:03:44.681
+03:37.269 --> 03:41.863
 SDP sees that big spenders reads it, and works out the order by itself.
 
-41
-00:03:46.881 --> 00:03:50.397
+03:44.063 --> 03:47.485
 Part one point one: check it with a dry run, then run it.
 
-42
-00:03:50.947 --> 00:03:56.285
+03:48.087 --> 03:53.424
 The goal: validate the whole pipeline without touching any data, then run it with one command.
 
-43
-00:03:57.585 --> 00:04:04.071
+03:54.724 --> 04:01.158
 Spark pipelines is built on top of spark submit, so each command starts its own short Spark application.
 
-44
-00:04:04.621 --> 00:04:10.353
+04:01.768 --> 04:07.508
 A small helper in the notebook runs it from the project folder, and prints only the progress lines.
 
-45
-00:04:10.903 --> 00:04:17.784
+04:08.039 --> 04:15.006
 First, a dry run. It finds the two files, registers the SQL one, and imports the Python one.
 
-46
-00:04:18.334 --> 00:04:22.763
-And the run completes. The whole pipeline is valid, and no data was touched.
+04:15.498 --> 04:19.287
+Run complete! The whole pipeline is valid, and no data was touched.
 
-47
-00:04:24.063 --> 00:04:25.144
+04:20.587 --> 04:21.644
 Now, the real run.
 
-48
-00:04:25.694 --> 00:04:27.207
+04:22.127 --> 04:23.687
 Raw orders completes first.
 
-49
-00:04:27.757 --> 00:04:30.765
+04:24.212 --> 04:27.228
 Then customer totals, because it reads raw orders.
 
-50
-00:04:31.315 --> 00:04:34.653
+04:27.729 --> 04:31.111
 And big spenders last, because it reads customer totals.
 
-51
-00:04:35.203 --> 00:04:38.067
+04:31.612 --> 04:34.336
 Exactly the right order, and we never wrote it down!
 
-52
-00:04:40.267 --> 00:04:42.593
+04:36.536 --> 04:38.814
 Part one point two: look at the results.
 
-53
-00:04:43.143 --> 00:04:46.978
+04:39.402 --> 04:43.237
 The goal: read the pipeline's tables from an ordinary Spark session.
 
-54
-00:04:48.278 --> 00:04:55.091
-The tables are ordinary Parquet tables, in the pipeline's warehouse folder, so any Spark session can read them.
+04:44.537 --> 04:50.894
+These are ordinary Parquet tables, in the pipeline's warehouse folder. Any Spark session can read them.
 
-55
-00:04:55.641 --> 00:04:58.300
+04:51.558 --> 04:54.218
 Raw orders holds the three orders from day one.
 
-56
-00:04:58.850 --> 00:05:05.563
-Customer totals: Alice has two orders, thirty seven point five in total, and Bob has one, for sixty.
+04:54.766 --> 05:01.355
+Customer totals: Alice has two orders, thirty seven point five in total. Bob has one, for sixty.
 
-57
-00:05:06.113 --> 00:05:08.980
-And big spenders, with fifty or more, is just Bob.
+05:01.965 --> 05:04.575
+And big spenders, at fifty or more? Just Bob.
 
-58
-00:05:11.180 --> 00:05:14.666
+05:06.775 --> 05:10.238
 Part one point three: new data arrives, so we run again.
 
-59
-00:05:15.216 --> 00:05:20.175
+05:10.682 --> 05:15.590
 The goal: see the streaming table read only the new file, and the views refresh from it.
 
-60
-00:05:21.475 --> 00:05:25.371
-Day two: two more orders land, one from Carol, and one from Alice.
+05:16.890 --> 05:20.893
+Day two: two more orders land. One from Carol, one from Alice.
 
-61
-00:05:25.921 --> 00:05:28.491
-We run the pipeline again, with the same command.
+05:21.499 --> 05:23.118
+Same command, second run.
 
-62
-00:05:29.041 --> 00:05:35.031
-The streaming table reads only the new file, because its checkpoint remembers what it has already processed.
+05:23.791 --> 05:29.433
+The streaming table reads only the new file. Its checkpoint remembers what it has already processed.
 
-63
-00:05:35.581 --> 00:05:39.135
+05:30.090 --> 05:33.645
 So raw orders now has all five orders, and no duplicates.
 
-64
-00:05:39.685 --> 00:05:47.528
-The materialized views are refreshed: Alice now has three orders, for fifty seven point five, and Carol joins with eighty.
+05:34.255 --> 05:42.070
+The materialized views refresh. Alice now has three orders, for fifty seven point five, and Carol joins with eighty.
 
-65
-00:05:48.078 --> 00:05:50.818
+05:42.567 --> 05:45.155
 And now, all three customers are big spenders!
 
-66
-00:05:53.018 --> 00:05:56.661
+05:47.355 --> 05:50.934
 Part one point four: mistakes are caught before anything runs.
 
-67
-00:05:57.211 --> 00:06:01.894
+05:51.470 --> 05:56.202
 The goal: see a dry run stop a typo, before any data is read or written.
 
-68
-00:06:03.194 --> 00:06:05.275
-Now, let's make a mistake on purpose.
+05:57.502 --> 05:59.648
+Now, let's make a mistake. On purpose!
 
-69
-00:06:05.825 --> 00:06:12.321
-This new file defines a view called oops, that reads customer totals, misspelled with a z at the end.
+06:00.348 --> 06:06.744
+This new file defines a view called oops. It reads customer totals, misspelled with a z at the end.
 
-70
-00:06:12.871 --> 00:06:17.684
-We start a dry run, and it can't resolve the oops flow: table or view not found.
+06:07.323 --> 06:11.516
+A dry run can't resolve the oops flow: table or view not found.
 
-71
-00:06:18.234 --> 00:06:22.143
+06:12.037 --> 06:15.896
 The message names the misspelled table, and asks you to check the spelling.
 
-72
-00:06:22.693 --> 00:06:26.423
-And the dry run fails, before a single row was read or written.
+06:16.500 --> 06:19.866
+The dry run fails, before a single row is read or written.
 
-73
-00:06:26.973 --> 00:06:31.070
-The same check catches missing tables, and cycles between tables, too.
+06:20.372 --> 06:24.077
+Missing tables, and cycles between tables, get caught the same way.
 
-74
-00:06:33.270 --> 00:06:35.486
+06:26.277 --> 06:28.399
 Part two: how it was done in Spark 3.
 
-75
-00:06:36.036 --> 00:06:40.692
+06:28.878 --> 06:33.534
 The goal: see the same pipeline as a hand-written job, where you are the orchestrator.
 
-76
-00:06:41.992 --> 00:06:46.859
+06:34.834 --> 06:39.680
 This cell runs on Spark 3 point 5, in local mode, with the same orders.
 
-77
-00:06:47.409 --> 00:06:51.962
-There's no pipeline here, just a job: a function that runs each step itself.
+06:40.266 --> 06:44.683
+No pipeline here. Just a job: a function that runs each step itself.
 
-78
-00:06:52.512 --> 00:06:58.188
-Step one reads new files with a stream, and you choose and manage the checkpoint folder yourself.
+06:45.262 --> 06:50.980
+Step one reads new files with a stream. The checkpoint folder? You choose it, and you manage it.
 
-79
-00:06:58.738 --> 00:07:04.792
-Step two must run after step one. Nothing enforces that, except the order of these lines.
+06:51.491 --> 06:57.305
+Step two must run after step one. What enforces that? Only the order of these lines.
 
-80
-00:07:05.342 --> 00:07:07.692
+06:57.942 --> 07:00.295
 And step three must run after step two.
 
-81
-00:07:08.992 --> 00:07:12.717
+07:01.595 --> 07:05.192
 We land both days of orders, and call the job after each one.
 
-82
-00:07:13.267 --> 00:07:18.512
-The results are the same: Alice fifty seven point five, Bob sixty, and Carol eighty.
+07:05.876 --> 07:10.597
+Same results: Alice fifty seven point five, Bob sixty, and Carol eighty.
 
-83
-00:07:19.062 --> 00:07:24.542
-But ordering, retries, and scheduling were all up to you, or to an orchestrator like Airflow.
+07:11.071 --> 07:16.844
+But ordering, retries and scheduling were all up to you, or to an orchestrator like Airflow.
 
-84
-00:07:25.092 --> 00:07:31.788
+07:17.426 --> 07:23.770
 Databricks offered this declarative style as DLT, but it wasn't part of Apache Spark. Now it is!
 
-85
-00:07:33.088 --> 00:07:34.010
+07:25.070 --> 07:25.950
 So, let's sum up!
 
-86
-00:07:34.560 --> 00:07:40.925
-You declare tables in Python or SQL, and Spark builds the graph, and runs it in the right order.
+07:26.650 --> 07:32.708
+You declare tables in Python or SQL. Spark builds the graph, and runs it in the right order.
 
-87
-00:07:41.475 --> 00:07:46.571
+07:33.238 --> 07:38.310
 Streaming tables read only new data, and materialized views refresh on each run.
 
-88
-00:07:47.121 --> 00:07:53.060
-A dry run catches mistakes before any data moves, and a run does it all, checkpoints included.
+07:38.930 --> 07:44.891
+A dry run catches mistakes before any data moves. A real run does it all, checkpoints included.
 
-89
-00:07:53.610 --> 00:07:57.659
+07:45.537 --> 07:49.905
 In Spark 3, you wrote the job by hand, and you were the orchestrator.
 
-90
-00:07:58.959 --> 00:08:05.446
+07:51.205 --> 07:57.546
 Want to try it yourself? Open the declarative pipelines notebook in the Spark 4 lab, and run every cell.
 
-91
-00:08:05.996 --> 00:08:13.002
+07:58.183 --> 08:04.979
 For the details, the Spark docs have a programming guide, and the original proposal is on the Apache JIRA.
 
-92
-00:08:13.552 --> 00:08:24.193
-Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+08:05.649 --> 08:08.407
+Got a question, or something to discuss with colleagues?
 
-93
-00:08:24.743 --> 00:08:26.973
+08:09.257 --> 08:17.249
+Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild community channel on Slack.
+
+08:17.740 --> 08:19.856
 Thanks for watching, and happy pipelining!

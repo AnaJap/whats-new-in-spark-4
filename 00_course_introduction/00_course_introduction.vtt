@@ -1,185 +1,178 @@
 WEBVTT
 
-1
-00:00:00.900 --> 00:00:03.028
+00:00.900 --> 00:02.908
 Hi everyone, and welcome to the course!
 
-2
-00:00:03.578 --> 00:00:11.060
-This is a hands-on tour of what's new in Apache Spark 4, from release 4 point 0 all the way to 4 point 3.
+00:03.608 --> 00:09.749
+This is a hands-on tour of Apache Spark 4, from release 4 point 0 all the way to 4 point 3.
 
-3
-00:00:11.610 --> 00:00:17.543
-It's for you if you already know Spark 3 and PySpark, and want to know what changed, and why it matters.
+00:10.384 --> 00:11.240
+Who is it for?
 
-4
-00:00:19.743 --> 00:00:21.627
+00:12.090 --> 00:17.693
+You, if you already know Spark 3 and PySpark, and want to see what changed, and why it matters.
+
+00:19.893 --> 00:21.761
 Part one: Spark 4 in one minute.
 
-5
-00:00:22.176 --> 00:00:27.687
-The goal: see how Spark 4 grew, release by release, from 4 point 0 to 4 point 3.
+00:22.237 --> 00:25.505
+The goal: see how Spark 4 grew, one release at a time.
 
-6
-00:00:28.987 --> 00:00:37.829
-4 point 0, in May 2025, was the big jump: Spark Connect, ANSI SQL by default, the variant type, and much more.
+00:26.805 --> 00:30.805
+First came 4 point 0, in May 2025. The big jump!
 
-7
-00:00:38.379 --> 00:00:45.969
-4 point 1, in December, added Declarative Pipelines, and made SQL scripting and variant generally available.
+00:31.505 --> 00:36.025
+Spark Connect, ANSI SQL by default, the variant type, and much more.
 
-8
-00:00:46.519 --> 00:00:54.098
-4 point 2, in July 2026, brought geospatial types, Change Data Capture, and a modernized Spark UI.
+00:36.616 --> 00:44.008
+December brought 4 point 1: Declarative Pipelines, plus SQL scripting and variant, now generally available.
 
-9
-00:00:54.648 --> 00:01:02.647
-And 4 point 3, from the end of October, adds stateful Real-Time Mode, and starts a new rhythm: a Spark release every quarter!
+00:44.495 --> 00:51.892
+July 2026 gave us 4 point 2: geospatial types, Change Data Capture, and a modernized Spark UI.
 
-10
-00:01:03.197 --> 00:01:13.655
-Before you upgrade, check the platform: Java 17 or newer, Scala 2 point 13 only, and for 4 point 3, Python 3 point 11 or newer.
+00:52.478 --> 00:57.348
+And the latest? 4 point 3, from the end of October, with stateful Real-Time Mode.
 
-11
-00:01:15.855 --> 00:01:18.121
+00:57.957 --> 01:01.388
+It also starts a new rhythm: a Spark release every quarter!
+
+01:02.088 --> 01:05.031
+One thing before you upgrade: check the platform.
+
+01:05.646 --> 01:13.316
+Java 17 or newer, Scala 2 point 13 only, and for 4 point 3, Python 3 point 11 or newer.
+
+01:15.516 --> 01:17.719
 Part two: the ten big features, ranked.
 
-12
-00:01:18.671 --> 00:01:23.661
-The goal: meet the ten features that matter most, each with its own lecture and notebook.
+01:18.219 --> 01:23.015
+The goal: meet the ten that matter most. Each one gets its own lecture and notebook.
 
-13
-00:01:24.961 --> 00:01:34.399
-Number one: Spark Connect. Your program becomes a small client, about 10 megabytes instead of 500, and the work runs on a Spark server.
+01:24.315 --> 01:30.761
+Number one: Spark Connect. Your program becomes a small client, about 10 megabytes instead of 500.
 
-14
-00:01:34.949 --> 00:01:45.318
-Number two: ANSI SQL mode, on by default. Bad data raises an error instead of a quiet null, so it's the change most likely to break an old job.
+01:31.294 --> 01:33.746
+The heavy lifting happens on a Spark server.
 
-15
-00:01:45.868 --> 00:01:52.593
-Number three: the variant type, for JSON-like data with no fixed schema, stored in a fast binary format.
+01:34.269 --> 01:42.111
+Number two: ANSI SQL mode, now on by default. Bad data raises an error instead of a quiet null.
 
-16
-00:01:53.143 --> 00:02:01.073
-Number four: Declarative Pipelines. You declare the tables you want, and Spark works out the order, and processes only new data.
+01:42.781 --> 01:46.134
+The catch? It's the change most likely to break an old job.
 
-17
-00:02:01.623 --> 00:02:09.375
-Number five: the Python Data Source API, so you can write your own connector in plain Python, not Scala or Java.
+01:46.670 --> 01:53.396
+Number three: the variant type. It holds JSON-like data with no fixed schema, in a fast binary format.
 
-18
-00:02:10.675 --> 00:02:20.246
-Number six: Python UDTFs, functions that return whole tables, and Arrow-native functions, much faster than row by row Python.
+01:53.964 --> 02:01.725
+Number four: Declarative Pipelines. You declare the tables you want. Spark works out the order, and processes only new data.
 
-19
-00:02:20.796 --> 00:02:27.188
-Number seven: SQL pipe syntax. You write a query as a chain of steps, read from top to bottom.
+02:02.382 --> 02:09.615
+And number five: the Python Data Source API. Write your own connector in plain Python. No Scala, no Java.
 
-20
-00:02:27.738 --> 00:02:34.880
-Number eight: SQL scripting, with variables, loops, if statements, and error handlers, right inside SQL.
+02:10.915 --> 02:20.112
+Six: Python UDTFs, functions that return whole tables. Plus Arrow-native functions, much faster than row by row Python.
 
-21
-00:02:35.430 --> 00:02:44.671
-Number nine: Change Data Capture. No table format supports it on Spark 4 point 3 yet, so that lecture also shows how to do it by hand.
+02:20.737 --> 02:26.523
+Seven: SQL pipe syntax. A query becomes a chain of steps, read from top to bottom.
 
-22
-00:02:45.221 --> 00:02:51.317
-And number ten: string collations, for case and accent-insensitive text, set once per column.
+02:27.098 --> 02:33.585
+Eight: SQL scripting. Variables, loops, if statements, and error handlers, right inside SQL.
 
-23
-00:02:51.867 --> 00:02:58.681
-On top of the ten, notebook eleven tours smaller batch features, and streaming gets its own part, in theory only.
+02:34.164 --> 02:40.083
+Nine: Change Data Capture. No table format supports it on Spark 4 point 3 yet.
 
-24
-00:03:00.881 --> 00:03:02.600
+02:40.612 --> 02:43.105
+So that lecture also shows how to do it by hand.
+
+02:43.655 --> 02:49.117
+And ten: string collations. Case and accent-insensitive text, set once per column.
+
+02:49.756 --> 02:55.965
+That's not all! Notebook eleven tours the smaller batch features, and streaming gets its own part, in theory only.
+
+02:58.165 --> 02:59.843
 Part three: how the course works.
 
-25
-00:03:03.150 --> 00:03:07.599
+03:00.464 --> 03:04.918
 The goal: know the shape of every notebook, and the Docker lab where they all run.
 
-26
-00:03:08.899 --> 00:03:13.189
-First, a short explanation of the feature, with a link or two to the docs.
+03:06.218 --> 03:11.498
+Every notebook opens with a short explanation of the feature, plus a link or two to the docs.
 
-27
-00:03:13.739 --> 00:03:19.737
-Section one shows how to use it in Spark 4, on small toy data, created right in the notebook.
+03:12.042 --> 03:17.033
+Section one uses it in Spark 4, on small toy data made right in the notebook.
 
-28
-00:03:20.287 --> 00:03:28.576
-Section two shows how the same job was done in Spark 3, on a real Spark 3 point 5, so you can compare them side by side.
+03:17.714 --> 03:18.783
+And section two?
 
-29
-00:03:29.876 --> 00:03:37.375
-Everything runs in Docker, on your own computer. The Spark master keeps track of the workers, and hands out resources.
+03:19.633 --> 03:24.499
+The same job in Spark 3, on a real Spark 3 point 5. Side by side!
 
-30
-00:03:37.925 --> 00:03:42.312
-Two workers run the executors, the processes that do the actual work.
+03:25.799 --> 03:28.539
+Everything runs in Docker, on your own computer.
 
-31
-00:03:42.862 --> 00:03:48.603
-The Spark Connect server is a long-running Spark service, and we'll use it in the very next lecture.
+03:29.009 --> 03:32.863
+The Spark master keeps track of the workers, and hands out resources.
 
-32
-00:03:49.153 --> 00:03:52.825
-JupyterLab is where the notebooks, and their Spark drivers, run.
+03:33.541 --> 03:37.686
+Two workers run the executors, the processes that do the real work.
 
-33
-00:03:53.375 --> 00:03:59.352
+03:38.269 --> 03:43.583
+The Spark Connect server is a long-running Spark service. You'll meet it in the very next lecture.
+
+03:44.226 --> 03:47.859
+JupyterLab is home to the notebooks, and their Spark drivers.
+
+03:48.460 --> 03:54.251
 And every application gets four small executors, so you can watch the work spread across a real cluster.
 
-34
-00:04:00.652 --> 00:04:07.595
-Here's the trick: a cell that starts with percent percent spark 3 runs on a separate Spark 3 point 5 kernel.
+03:55.551 --> 03:56.780
+Now, here's the trick.
 
-35
-00:04:08.145 --> 00:04:14.686
-Its output appears right under the cell, so the old way and the new way sit side by side, in one notebook.
+03:57.235 --> 04:02.668
+A cell that starts with percent percent spark 3 runs on a separate Spark 3 point 5 kernel.
 
-36
-00:04:15.986 --> 00:04:22.717
-To start the lab, run docker compose up, in the course folder. The first start downloads about one gigabyte.
+04:03.265 --> 04:07.621
+Its output lands right under the cell. Old way, new way, one notebook!
 
-37
-00:04:23.267 --> 00:04:27.081
+04:08.921 --> 04:12.397
+To start the lab, run docker compose up, in the course folder.
+
+04:12.954 --> 04:15.242
+The first start downloads about one gigabyte.
+
+04:15.795 --> 04:19.399
 Then open JupyterLab, at localhost, port eight eight eight eight.
 
-38
-00:04:27.631 --> 00:04:35.978
-Docker compose down stops it, and your notebooks are kept. All you need is Docker Desktop, with a few gigabytes of disk and memory.
+04:19.947 --> 04:23.080
+Docker compose down stops it. Your notebooks are kept.
 
-39
-00:04:37.278 --> 00:04:38.203
+04:23.723 --> 04:28.247
+All you need is Docker Desktop, with a few gigabytes of disk and memory.
+
+04:29.547 --> 04:30.427
 So, let's sum up!
 
-40
-00:04:38.753 --> 00:04:45.946
-Spark 4 is a series of releases, from 4 point 0 to 4 point 3, and now there's a new one every quarter.
+04:31.127 --> 04:38.633
+Spark 4 is a series of releases, from 4 point 0 to 4 point 3. And now a new one lands every quarter.
 
-41
-00:04:46.496 --> 00:04:52.116
-We'll cover ten big features, one lecture each, always with the Spark 3 way right next to it.
+04:39.140 --> 04:44.090
+Ten big features, one lecture each, always with the Spark 3 way right next to it.
 
-42
-00:04:52.666 --> 00:04:56.360
-And everything runs in a Docker lab, right on your own computer.
+04:44.618 --> 04:47.763
+And it all runs in a Docker lab, on your own computer.
 
-43
-00:04:57.660 --> 00:05:03.865
-Ready to start? Open the README in the Spark 4 folder, start the lab, and then open notebook one.
+04:49.063 --> 04:54.173
+Ready? Open the README in the Spark 4 folder, start the lab, and open notebook one.
 
-44
-00:05:04.415 --> 00:05:11.404
-For the big picture, the release notes, the Spark 4 point 0 announcement, and the migration guide are all linked here.
+04:54.806 --> 05:01.899
+Want the big picture? The release notes, the Spark 4 point 0 announcement, and the migration guide are all linked here.
 
-45
-00:05:11.954 --> 00:05:22.595
-Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.
+05:02.535 --> 05:05.292
+Got a question, or something to discuss with colleagues?
 
-46
-00:05:23.145 --> 00:05:25.591
+05:06.142 --> 05:14.135
+Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild community channel on Slack.
+
+05:14.626 --> 05:17.017
 Thanks for watching, and see you in lecture one!

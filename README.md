@@ -40,18 +40,18 @@ They take turns, so every lecture also comes in its own colour. 🎨
 
 | # | Lecture | In one line | With | Length | |
 |---|---|---|---|---|---|
-| 0 | [Course introduction](00_course_introduction) | The Spark 4 releases, the ten features, and the lab | Ana | 5:28 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-00) · [⬇](00_course_introduction/00_course_introduction.mp4) |
-| 1 | [Spark Connect and the thin Python client](01_spark_connect) | Your laptop talks, the cluster works | Mariami | 9:25 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-01) · [⬇](01_spark_connect/01_spark_connect.mp4) |
-| 2 | [ANSI SQL mode is on by default](02_ansi_mode) | Bad data fails loudly now, instead of quietly turning into NULL | Ana | 7:57 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-02) · [⬇](02_ansi_mode/02_ansi_mode.mp4) |
-| 3 | [The VARIANT type](03_variant) | JSON that keeps changing shape, stored fast | Mariami | 8:06 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-03) · [⬇](03_variant/03_variant.mp4) |
-| 4 | [Spark Declarative Pipelines](04_declarative_pipelines) | Say which tables you want; Spark works out the order | Ana | 8:29 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-04) · [⬇](04_declarative_pipelines/04_declarative_pipelines.mp4) |
-| 5 | [Python Data Source API](05_python_data_sources) | A real connector, in plain Python | Mariami | 8:51 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-05) · [⬇](05_python_data_sources/05_python_data_sources.mp4) |
-| 6 | [Python UDTFs and Arrow-native functions](06_python_udtfs_and_arrow_udfs) | One row in, many rows out, and Arrow all the way | Ana | 8:20 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-06) · [⬇](06_python_udtfs_and_arrow_udfs/06_python_udtfs_and_arrow_udfs.mp4) |
-| 7 | [SQL pipe syntax](07_sql_pipe_syntax) | Queries that read top to bottom, `\|>` by `\|>` | Mariami | 6:14 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-07) · [⬇](07_sql_pipe_syntax/07_sql_pipe_syntax.mp4) |
-| 8 | [SQL scripting](08_sql_scripting) | Variables, loops and IFs, all in SQL | Ana | 7:19 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-08) · [⬇](08_sql_scripting/08_sql_scripting.mp4) |
-| 9 | [Change data capture](09_change_data_capture) | Reading changes, and applying them: SCD Type 1 and 2 | Mariami | 8:24 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-09) · [⬇](09_change_data_capture/09_change_data_capture.mp4) |
-| 10 | [String collations](10_collations) | `'Tbilisi' = 'TBILISI'`, finally | Ana | 5:51 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-10) · [⬇](10_collations/10_collations.mp4) |
-| 11 | [More new batch features](11_more_batch_features) | `WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends | Mariami | 9:04 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-11) · [⬇](11_more_batch_features/11_more_batch_features.mp4) |
+| 0 | [Course introduction](00_course_introduction) | The Spark 4 releases, the ten features, and the lab | Ana | 5:19 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-00) · [⬇](00_course_introduction/00_course_introduction.mp4) |
+| 1 | [Spark Connect and the thin Python client](01_spark_connect) | Your laptop talks, the cluster works | Mariami | 9:20 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-01) · [⬇](01_spark_connect/01_spark_connect.mp4) |
+| 2 | [ANSI SQL mode is on by default](02_ansi_mode) | Bad data fails loudly now, instead of quietly turning into NULL | Ana | 7:52 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-02) · [⬇](02_ansi_mode/02_ansi_mode.mp4) |
+| 3 | [The VARIANT type](03_variant) | JSON that keeps changing shape, stored fast | Mariami | 8:04 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-03) · [⬇](03_variant/03_variant.mp4) |
+| 4 | [Spark Declarative Pipelines](04_declarative_pipelines) | Say which tables you want; Spark works out the order | Ana | 8:22 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-04) · [⬇](04_declarative_pipelines/04_declarative_pipelines.mp4) |
+| 5 | [Python Data Source API](05_python_data_sources) | A real connector, in plain Python | Mariami | 8:50 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-05) · [⬇](05_python_data_sources/05_python_data_sources.mp4) |
+| 6 | [Python UDTFs and Arrow-native functions](06_python_udtfs_and_arrow_udfs) | One row in, many rows out, and Arrow all the way | Ana | 8:14 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-06) · [⬇](06_python_udtfs_and_arrow_udfs/06_python_udtfs_and_arrow_udfs.mp4) |
+| 7 | [SQL pipe syntax](07_sql_pipe_syntax) | Queries that read top to bottom, `\|>` by `\|>` | Mariami | 6:11 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-07) · [⬇](07_sql_pipe_syntax/07_sql_pipe_syntax.mp4) |
+| 8 | [SQL scripting](08_sql_scripting) | Variables, loops and IFs, all in SQL | Ana | 7:16 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-08) · [⬇](08_sql_scripting/08_sql_scripting.mp4) |
+| 9 | [Change data capture](09_change_data_capture) | Reading changes, and applying them: SCD Type 1 and 2 | Mariami | 8:23 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-09) · [⬇](09_change_data_capture/09_change_data_capture.mp4) |
+| 10 | [String collations](10_collations) | `'Tbilisi' = 'TBILISI'`, finally | Ana | 5:52 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-10) · [⬇](10_collations/10_collations.mp4) |
+| 11 | [More new batch features](11_more_batch_features) | `WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends | Mariami | 9:03 | [▶ watch](https://anajap.github.io/whats-new-in-spark-4/#lecture-11) · [⬇](11_more_batch_features/11_more_batch_features.mp4) |
 
 Each folder holds the video and the notebook it teaches, so you can watch and run the same code.
 Lecture 0's folder has the course notes and the Docker lab instead.
@@ -93,7 +93,7 @@ More about the lab, its ports and its kernels: [00_lab_environment.md](00_course
 
 ## Questions? 💬
 
-Ask the guild's subject matter experts, or the wider community, in **#data_engineering_guild** on Slack.
+Ask the guild's subject matter experts, or the wider community, in **#data_engineering_guild_community** on Slack.
 
 ---
 

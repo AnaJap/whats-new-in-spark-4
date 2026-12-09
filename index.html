@@ -158,7 +158,7 @@ docker compose up -d                                  <span class="c"># the firs
 
   <section>
     <h3>Questions? 💬</h3>
-    <p>Ask the guild's subject matter experts, or the wider community, in <b>#data_engineering_guild</b> on Slack.</p>
+    <p>Ask the guild's subject matter experts, or the wider community, in <b>#data_engineering_guild_community</b> on Slack.</p>
   </section>
 
   <footer>
@@ -175,20 +175,20 @@ const COLOURS = {
 };
 const nb = dir => [["📓 Notebook", `${REPO}/blob/main/${dir}/${dir}.ipynb`]];
 const LECTURES = [
-  ["00_course_introduction", "Course introduction", "The Spark 4 releases, the ten features, and the lab", "Ana", "5:28", "rose",
+  ["00_course_introduction", "Course introduction", "The Spark 4 releases, the ten features, and the lab", "Ana", "5:19", "rose",
     [["📄 Course notes", `${REPO}/blob/main/00_course_introduction/00_course_introduction.md`],
      ["🐳 Docker lab", `${REPO}/tree/main/00_course_introduction`]]],
-  ["01_spark_connect", "Spark Connect and the lightweight Python client", "Your laptop talks, the cluster works", "Mariami", "9:25", "violet"],
-  ["02_ansi_mode", "ANSI SQL mode is on by default", "Bad data fails loudly now, instead of quietly turning into NULL", "Ana", "7:57", "terracotta"],
-  ["03_variant", "The VARIANT type for semi-structured data", "JSON that keeps changing shape, stored fast", "Mariami", "8:06", "green"],
-  ["04_declarative_pipelines", "Spark Declarative Pipelines", "Say which tables you want; Spark works out the order", "Ana", "8:29", "teal"],
-  ["05_python_data_sources", "Python Data Source API", "A real connector, in plain Python", "Mariami", "8:51", "blue"],
-  ["06_python_udtfs_and_arrow_udfs", "Python UDTFs and Arrow-native functions", "One row in, many rows out, and Arrow all the way", "Ana", "8:20", "indigo"],
-  ["07_sql_pipe_syntax", "SQL pipe syntax", "Queries that read top to bottom, `|>` by `|>`", "Mariami", "6:14", "graphite"],
-  ["08_sql_scripting", "SQL scripting, session variables and SQL functions", "Variables, loops and IFs, all in SQL", "Ana", "7:19", "rose"],
-  ["09_change_data_capture", "Change Data Capture (CDC)", "Reading changes, and applying them: SCD Type 1 and 2", "Mariami", "8:24", "violet"],
-  ["10_collations", "String collations", "`'Tbilisi' = 'TBILISI'`, finally", "Ana", "5:51", "terracotta"],
-  ["11_more_batch_features", "More new batch features, in brief", "`WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends", "Mariami", "9:04", "green"],
+  ["01_spark_connect", "Spark Connect and the lightweight Python client", "Your laptop talks, the cluster works", "Mariami", "9:20", "violet"],
+  ["02_ansi_mode", "ANSI SQL mode is on by default", "Bad data fails loudly now, instead of quietly turning into NULL", "Ana", "7:52", "terracotta"],
+  ["03_variant", "The VARIANT type for semi-structured data", "JSON that keeps changing shape, stored fast", "Mariami", "8:04", "green"],
+  ["04_declarative_pipelines", "Spark Declarative Pipelines", "Say which tables you want; Spark works out the order", "Ana", "8:22", "teal"],
+  ["05_python_data_sources", "Python Data Source API", "A real connector, in plain Python", "Mariami", "8:50", "blue"],
+  ["06_python_udtfs_and_arrow_udfs", "Python UDTFs and Arrow-native functions", "One row in, many rows out, and Arrow all the way", "Ana", "8:14", "indigo"],
+  ["07_sql_pipe_syntax", "SQL pipe syntax", "Queries that read top to bottom, `|>` by `|>`", "Mariami", "6:11", "graphite"],
+  ["08_sql_scripting", "SQL scripting, session variables and SQL functions", "Variables, loops and IFs, all in SQL", "Ana", "7:16", "rose"],
+  ["09_change_data_capture", "Change Data Capture (CDC)", "Reading changes, and applying them: SCD Type 1 and 2", "Mariami", "8:23", "violet"],
+  ["10_collations", "String collations", "`'Tbilisi' = 'TBILISI'`, finally", "Ana", "5:52", "terracotta"],
+  ["11_more_batch_features", "More new batch features, in brief", "`WITH RECURSIVE`, `QUALIFY`, `ASOF JOIN`, vectors and friends", "Mariami", "9:03", "green"],
 ].map(([dir, title, line, who, len, colour, links], n) => ({ n, dir, title, line, who, len, colour, links: links || nb(dir) }));
 
 const $ = id => document.getElementById(id);
